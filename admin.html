@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Dashboard | Aakash Patil Portfolio</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Anti-Flash Inline Theme Initialization -->
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem('portfolio-theme-mode') || 'system';
+      let themeToApply = 'light';
+      if (savedTheme === 'dark') {
+        themeToApply = 'dark';
+      } else if (savedTheme === 'light') {
+        themeToApply = 'light';
+      } else {
+        themeToApply = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', themeToApply);
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Admin specific layout enhancements */
+    .admin-navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--nav-height);
+      padding: 0 2rem;
+      background: var(--bg-surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: calc(100vh - var(--nav-height));
+    }
+
+    .admin-sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .admin-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all var(--transition-fast);
+      background: transparent;
+      text-align: left;
+      width: 100%;
+    }
+
+    .admin-nav-item:hover {
+      background: var(--bg-alt);
+      color: var(--text-primary);
+    }
+
+    .admin-nav-item.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+      border-color: rgba(2, 132, 199, 0.2);
+    }
+
+    .admin-main {
+      padding: 2.5rem;
+      background: var(--bg-page);
+      overflow-y: auto;
+    }
+
+    .admin-panel {
+      display: none;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .admin-panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .admin-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .admin-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .auth-banner {
+      max-width: 500px;
+      margin: 5rem auto;
+      text-align: center;
+      padding: 3rem 2rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .live-preview-box {
+      border: 1px dashed var(--primary);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      background: var(--bg-alt);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all var(--transition-fast);
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: var(--shadow-lg);
+      transform: scale(0.95);
+      transition: transform var(--transition-fast);
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: scale(1);
+    }
+
+    .item-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      background: var(--bg-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 0.75rem;
+    }
+
+    @media (max-width: 860px) {
+      .admin-layout {
+        grid-template-columns: 1fr;
+      }
+      .admin-sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 0.75rem;
+      }
+      .admin-main {
+        padding: 1.5rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Admin Navigation -->
+  <header class="admin-navbar">
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <a href="index.html" class="nav-brand" style="text-decoration: none;">
+        <span class="brand-badge">AP</span>
+        <span style="font-size: 1.15rem; font-weight: 700;">Portfolio Admin</span>
+      </a>
+      <a href="index.html" class="btn btn-outline btn-sm" target="_blank" title="Open public portfolio in a new tab">
+        <i data-lucide="external-link" style="width: 14px; height: 14px;"></i> View Public Site
+      </a>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <!-- Theme Switcher -->
+      <div class="theme-switcher" id="theme-switcher">
+        <button class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Select color theme">
+          <i data-lucide="sun" id="theme-icon-indicator"></i>
+        </button>
+        <ul class="theme-dropdown" id="theme-dropdown">
+          <li class="theme-dropdown-item" data-mode="light"><i data-lucide="sun"></i> Light</li>
+          <li class="theme-dropdown-item" data-mode="dark"><i data-lucide="moon"></i> Dark</li>
+          <li class="theme-dropdown-item" data-mode="system"><i data-lucide="monitor"></i> System</li>
+        </ul>
+      </div>
+
+      <!-- Auth Action Button (Sign In / Sign Out) -->
+      <div id="auth-header-controls">
+        <button id="btn-login-header" class="btn btn-primary btn-sm">
+          <i data-lucide="log-in" style="width: 16px; height: 16px;"></i> Sign In with Google
+        </button>
+        <div id="user-profile-badge" style="display: none; align-items: center; gap: 0.75rem;">
+          <span id="user-display-email" style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 500;"></span>
+          <button id="btn-logout" class="btn btn-outline btn-sm" style="color: var(--danger); border-color: var(--danger);">
+            <i data-lucide="log-out" style="width: 14px; height: 14px;"></i> Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login Gate Container (Shown when not authenticated) -->
+  <div id="auth-gate" class="auth-banner">
+    <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto;">
+      <i data-lucide="shield" style="width: 32px; height: 32px;"></i>
+    </div>
+    <h2 style="font-size: 1.75rem; margin-bottom: 0.75rem;">Owner Admin Portal</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.95rem;">
+      Sign in with the authorized owner Google account (<code style="color: var(--primary);">patilaakash0081@gmail.com</code>) to manage portfolio content.
+    </p>
+    <button id="btn-login-gate" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.85rem;">
+      <i data-lucide="log-in"></i> Sign in with Google
+    </button>
+    <div id="gate-error-message" style="margin-top: 1.25rem; color: var(--danger); font-size: 0.875rem; display: none;"></div>
+  </div>
+
+  <!-- Access Denied Banner (Shown if authenticated with non-owner email) -->
+  <div id="access-denied-gate" class="auth-banner" style="display: none;">
+    <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); color: var(--danger); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto;">
+      <i data-lucide="alert-triangle" style="width: 32px; height: 32px;"></i>
+    </div>
+    <h2 style="font-size: 1.75rem; color: var(--danger); margin-bottom: 0.75rem;">Access Denied</h2>
+    <p id="denied-user-text" style="color: var(--text-secondary); margin-bottom: 1.5rem;"></p>
+    <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 2rem;">
+      Only the verified owner Google account has write privileges.
+    </p>
+    <button id="btn-denied-signout" class="btn btn-outline" style="width: 100%;">
+      <i data-lucide="log-out"></i> Sign Out
+    </button>
+  </div>
+
+  <!-- Dashboard Main Workspace (Shown ONLY to authorized owner) -->
+  <div id="admin-workspace" class="admin-layout" style="display: none;">
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar">
+      <button class="admin-nav-item active" data-target="panel-achievements">
+        <i data-lucide="award"></i> Achievements
+      </button>
+      <button class="admin-nav-item" data-target="panel-profile">
+        <i data-lucide="user"></i> Profile & Hero
+      </button>
+      <button class="admin-nav-item" data-target="panel-about">
+        <i data-lucide="info"></i> About
+      </button>
+      <button class="admin-nav-item" data-target="panel-skills">
+        <i data-lucide="cpu"></i> Skills
+      </button>
+      <button class="admin-nav-item" data-target="panel-projects">
+        <i data-lucide="folder-git-2"></i> Projects
+      </button>
+      <button class="admin-nav-item" data-target="panel-experience">
+        <i data-lucide="briefcase"></i> Experience
+      </button>
+      <button class="admin-nav-item" data-target="panel-education">
+        <i data-lucide="graduation-cap"></i> Education
+      </button>
+      <button class="admin-nav-item" data-target="panel-certifications">
+        <i data-lucide="check-circle"></i> Certifications
+      </button>
+      <button class="admin-nav-item" data-target="panel-contact">
+        <i data-lucide="mail"></i> Contact
+      </button>
+
+      <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: 1rem 0;">
+
+      <!-- Data Tools -->
+      <button id="btn-export-json" class="admin-nav-item" style="color: var(--text-muted);">
+        <i data-lucide="download"></i> Export Backup (JSON)
+      </button>
+      <button id="btn-reset-defaults" class="admin-nav-item" style="color: var(--danger);">
+        <i data-lucide="rotate-ccw"></i> Reset All Defaults
+      </button>
+    </aside>
+
+    <!-- Main Content Panels -->
+    <main class="admin-main">
+      <!-- 1. ACHIEVEMENTS EDITOR (PRIORITY SMOOTH CRUD) -->
+      <div class="admin-panel active" id="panel-achievements">
+        <div class="admin-header-row">
+          <div>
+            <h2 style="font-size: 1.75rem;">Achievements Management</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">Add, edit, and organize honors, certifications, awards, and milestones.</p>
+          </div>
+          <button id="btn-show-add-achievement" class="btn btn-primary btn-sm">
+            <i data-lucide="plus"></i> Add New Achievement
+          </button>
+        </div>
+
+        <!-- Add / Edit Achievement Form Card -->
+        <div class="admin-card" id="achievement-form-card" style="display: none;">
+          <h3 id="achievement-form-title" style="margin-bottom: 1.25rem; font-size: 1.25rem;">Add New Achievement</h3>
+          
+          <form id="achievement-form">
+            <input type="hidden" id="achievement-edit-id" value="">
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label for="ach-title">Title *</label>
+                <input type="text" id="ach-title" class="form-control" placeholder="e.g. Google Cloud Skill Boost Badges" required>
+              </div>
+              <div class="form-group">
+                <label for="ach-category">Category *</label>
+                <select id="ach-category" class="form-control" required>
+                  <option value="Certification">Certification</option>
+                  <option value="Award">Award</option>
+                  <option value="Hackathon">Hackathon</option>
+                  <option value="Project">Project</option>
+                  <option value="Course">Course</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label for="ach-date">Date / Year *</label>
+                <input type="text" id="ach-date" class="form-control" placeholder="e.g. 2024" required>
+              </div>
+              <div class="form-group">
+                <label for="ach-link">External Link (Optional)</label>
+                <input type="url" id="ach-link" class="form-control" placeholder="https://...">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="ach-image">Image URL (Optional)</label>
+              <input type="url" id="ach-image" class="form-control" placeholder="https://... or assets/...">
+            </div>
+
+            <div class="form-group">
+              <label for="ach-description">Description *</label>
+              <textarea id="ach-description" class="form-control" rows="3" placeholder="Explain the achievement details..." required></textarea>
+            </div>
+
+            <!-- Live Card Preview -->
+            <div class="live-preview-box">
+              <label style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--primary); display: block; margin-bottom: 0.75rem;">
+                Live Preview
+              </label>
+              <div class="achievement-card" style="box-shadow: none; border-color: var(--border-subtle); background: var(--bg-surface);">
+                <div class="achievement-top">
+                  <span class="achievement-category" id="preview-category">Certification</span>
+                  <span class="achievement-date" id="preview-date">2024</span>
+                </div>
+                <h3 class="achievement-title" id="preview-title">Achievement Title Preview</h3>
+                <p class="achievement-desc" id="preview-desc">Achievement description will appear here as you type.</p>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem; justify-content: flex-end;">
+              <button type="button" id="btn-cancel-achievement" class="btn btn-outline">Cancel</button>
+              <button type="submit" id="btn-save-achievement" class="btn btn-primary">
+                <i data-lucide="check"></i> Save Achievement
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- List of Existing Achievements -->
+        <div class="admin-card">
+          <h3 style="margin-bottom: 1.25rem; font-size: 1.2rem;">Current Achievements</h3>
+          <div id="admin-achievements-list">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. PROFILE & HERO EDITOR -->
+      <div class="admin-panel" id="panel-profile">
+        <div class="admin-card">
+          <h2 style="font-size: 1.5rem; margin-bottom: 1.25rem;">Profile & Hero Settings</h2>
+          <form id="form-edit-profile">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label>Display Name</label>
+                <input type="text" id="prof-name" class="form-control">
+              </div>
+              <div class="form-group">
+                <label>Full Legal Name</label>
+                <input type="text" id="prof-full-name" class="form-control">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Hero Role Bio</label>
+              <textarea id="prof-role-bio" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Typing Roles (comma-separated)</label>
+              <input type="text" id="prof-typing-roles" class="form-control" placeholder="Computer Science Student, Gen AI & Cloud Enthusiast, Python & Flask Developer">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="prof-email" class="form-control">
+              </div>
+              <div class="form-group">
+                <label>Phone</label>
+                <input type="text" id="prof-phone" class="form-control">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label>LinkedIn URL</label>
+                <input type="url" id="prof-linkedin" class="form-control">
+              </div>
+              <div class="form-group">
+                <label>GitHub URL</label>
+                <input type="url" id="prof-github" class="form-control">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label>Resume File Path or URL</label>
+                <input type="text" id="prof-resume" class="form-control" placeholder="assets/Aakash_Patil_Resume.pdf">
+              </div>
+              <div class="form-group">
+                <label>Profile Image URL</label>
+                <input type="text" id="prof-avatar" class="form-control" placeholder="assets/profile.jpg">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">
+              <i data-lucide="save"></i> Save Profile
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 3. ABOUT EDITOR -->
+      <div class="admin-panel" id="panel-about">
+        <div class="admin-card">
+          <h2 style="font-size: 1.5rem; margin-bottom: 1.25rem;">About Section Settings</h2>
+          <form id="form-edit-about">
+            <div class="form-group">
+              <label>About Paragraph Summary</label>
+              <textarea id="about-summary-input" class="form-control" rows="4"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">
+              <i data-lucide="save"></i> Save About Info
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 4. SKILLS EDITOR -->
+      <div class="admin-panel" id="panel-skills">
+        <div class="admin-card">
+          <div class="admin-header-row">
+            <h2 style="font-size: 1.5rem;">Skills Categories</h2>
+            <button id="btn-add-skill-group" class="btn btn-outline btn-sm">
+              <i data-lucide="plus"></i> Add Category
+            </button>
+          </div>
+          <div id="admin-skills-list"></div>
+          <button id="btn-save-skills" class="btn btn-primary" style="margin-top: 1rem;">
+            <i data-lucide="save"></i> Save All Skills
+          </button>
+        </div>
+      </div>
+
+      <!-- 5. PROJECTS EDITOR -->
+      <div class="admin-panel" id="panel-projects">
+        <div class="admin-card">
+          <div class="admin-header-row">
+            <h2 style="font-size: 1.5rem;">Projects Management</h2>
+            <button id="btn-add-project" class="btn btn-primary btn-sm">
+              <i data-lucide="plus"></i> Add Project
+            </button>
+          </div>
+          <div id="admin-projects-list"></div>
+        </div>
+      </div>
+
+      <!-- 6. EXPERIENCE EDITOR -->
+      <div class="admin-panel" id="panel-experience">
+        <div class="admin-card">
+          <div class="admin-header-row">
+            <h2 style="font-size: 1.5rem;">Experience Timeline</h2>
+            <button id="btn-add-experience" class="btn btn-primary btn-sm">
+              <i data-lucide="plus"></i> Add Role
+            </button>
+          </div>
+          <div id="admin-experience-list"></div>
+        </div>
+      </div>
+
+      <!-- 7. EDUCATION EDITOR -->
+      <div class="admin-panel" id="panel-education">
+        <div class="admin-card">
+          <div class="admin-header-row">
+            <h2 style="font-size: 1.5rem;">Education History</h2>
+            <button id="btn-add-education" class="btn btn-primary btn-sm">
+              <i data-lucide="plus"></i> Add Qualification
+            </button>
+          </div>
+          <div id="admin-education-list"></div>
+        </div>
+      </div>
+
+      <!-- 8. CERTIFICATIONS EDITOR -->
+      <div class="admin-panel" id="panel-certifications">
+        <div class="admin-card">
+          <div class="admin-header-row">
+            <h2 style="font-size: 1.5rem;">Certifications</h2>
+            <button id="btn-add-cert" class="btn btn-primary btn-sm">
+              <i data-lucide="plus"></i> Add Certification
+            </button>
+          </div>
+          <div id="admin-certifications-list"></div>
+        </div>
+      </div>
+
+      <!-- 9. CONTACT SETTINGS -->
+      <div class="admin-panel" id="panel-contact">
+        <div class="admin-card">
+          <h2 style="font-size: 1.5rem; margin-bottom: 1.25rem;">Contact Section Settings</h2>
+          <form id="form-edit-contact">
+            <div class="form-group">
+              <label>Availability Headline</label>
+              <input type="text" id="contact-avail-input" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Contact Email</label>
+              <input type="email" id="contact-email-input" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="text" id="contact-phone-input" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" id="contact-loc-input" class="form-control">
+            </div>
+            <button type="submit" class="btn btn-primary">
+              <i data-lucide="save"></i> Save Contact Settings
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="delete-confirm-modal">
+    <div class="modal-card">
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; color: var(--danger);">
+        <i data-lucide="alert-triangle" style="width: 24px; height: 24px;"></i>
+        <h3 style="font-size: 1.25rem; font-weight: 700;">Confirm Deletion</h3>
+      </div>
+      <p id="delete-modal-msg" style="color: var(--text-secondary); margin-bottom: 1.75rem;">
+        Are you sure you want to delete this item? This action cannot be undone.
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button id="btn-delete-cancel" class="btn btn-outline">Cancel</button>
+        <button id="btn-delete-confirm" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
