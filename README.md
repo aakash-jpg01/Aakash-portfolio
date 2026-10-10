@@ -1,182 +1,194 @@
-# 🚀 Aakash Patil — Professional Developer Portfolio & Admin System
+# 🚀 Aakash Patil — Developer Portfolio & Admin System
 
-A modern, high-performance, single-page portfolio website with a **public visitor view** and a **private owner-only admin dashboard** powered by Firebase Authentication and Cloud Firestore.
+A clean, modern, single-page portfolio website with a **public visitor view** and a **private owner admin panel** powered by Firebase Authentication (Google sign-in) and Cloud Firestore.
 
-Built with clean **HTML5, CSS3, and Vanilla JavaScript (ES Modules)** — no heavy frameworks or bloated bundles.
-
----
-
-## ✨ Key Features
-
-1. **Light / Dark / System Theme Engine**:
-   - Automatic sync with user device preference via `matchMedia`.
-   - Live theme switching when the OS theme changes.
-   - Zero "white flash" on load via an ultra-fast inline anti-flash script.
-   - Built entirely on semantic CSS custom properties (`--bg-page`, `--primary`, etc.).
-2. **Owner-Only Admin Portal (`admin.html`)**:
-   - Real-world database security via Cloud Firestore Rules (`firestore.rules`).
-   - Secure Google Sign-In with automated authorization check (`patilaakash0081@gmail.com`).
-   - Smooth CRUD editor for **Achievements** with **Live Card Preview** before saving.
-   - Full management of Profile, Bio, Skills, Projects, Experience, Education, and Contact info.
-   - Single-click **JSON Backup Export** and **Reset to Defaults**.
-3. **Resilient Data Architecture**:
-   - `js/data.js` contains complete fallback data strictly tailored to Aakash Patil's resume.
-   - Offline & speed caching via `localStorage`. The site will never appear broken if Firestore is initializing or offline.
-4. **Clean Design & Accessibility**:
-   - Mobile-responsive navigation with hamburger menu.
-   - Typing effect in hero, active navbar link highlighting, and scroll progress indicator.
-   - Smooth animations with `IntersectionObserver`, fully respecting `prefers-reduced-motion`.
+Built with clean **HTML, CSS, and vanilla JavaScript (ES modules)**.
 
 ---
 
-## 📁 Project Structure
+## ✨ Features
+
+1. **Light / Dark / System theme engine**:
+   - Follows your device theme automatically.
+   - Live updates if your device theme changes while the site is open.
+   - No white flash when opening the site.
+   - Built with CSS variables.
+2. **Hero section**:
+   - Typing effect for your roles.
+   - Clean profile circle showing your initials "AP" when no photo is uploaded, or your uploaded photo.
+   - Social links for GitHub, LinkedIn, and Email using inline SVG icons that always show clearly.
+   - Direct download button for your resume (`assets/Aakash_Patil_Resume.pdf`).
+3. **Projects with multi-category filters**:
+   - Filter by real categories: `All`, `Web`, `AI`, `IoT`, and any custom category.
+   - Projects can belong to more than one group (for example, Meridian is in both Web and AI).
+   - Filter buttons are built dynamically and only show categories that are in use.
+4. **Certificate viewer**:
+   - Small cards in the education section.
+   - Clicking a card smoothly opens a details panel below the cards.
+   - Shows the certificate picture, who gave it, the date, and a "Verify certificate" button.
+   - Keyboard friendly: press Enter or Space to open, Esc to close.
+5. **Private owner admin panel (`admin.html`)**:
+   - Protected with Google sign-in. Only `patilaakash0081@gmail.com` can log in.
+   - Non-owner visitors receive an "Access denied" notice and are signed out.
+   - **Profile photo tool**: Choose JPG or PNG. The browser resizes it to max 400x400 (under 150 KB) so you do not need paid Firebase Storage!
+   - **Certificates editor**: Add certificates with images (resized up to 1200px, under 500 KB) and verify links. Saved in their own Firestore documents under `certificates`.
+   - **Custom sections builder**: Click "Add new section" in the sidebar to create sections like "Hobbies" or "Volunteering" with multiple layouts (paragraph, cards, list, timeline, gallery).
+   - **Show / Hide switches**: Turn any section on or off with a single click.
+   - **Add new item**: Easily add new skills, projects, experience, achievements, and education.
+   - **Backup & Reset**: Export everything as a JSON file or reset to default text anytime.
+6. **Simple English and sentence case**:
+   - Plain words without confusing jargon.
+
+---
+
+## 📁 File Structure
 
 ```
 portfolio/
-├── index.html              # Public-facing portfolio
-├── admin.html              # Private owner admin dashboard
-├── firestore.rules         # Cloud Firestore security rules
-├── README.md               # Setup & deployment guide
+├── index.html              # Public portfolio page
+├── admin.html              # Private owner admin panel
+├── firestore.rules         # Security rules for Cloud Firestore
+├── README.md               # Instructions and documentation
 ├── css/
-│   └── style.css           # Design tokens, variables & responsive layout
+│   └── style.css           # Styling, colors, and responsive layout
 ├── js/
-│   ├── firebase-config.js  # Firebase modular SDK config & credentials
-│   ├── data.js             # Resume-based default fallback dataset
-│   ├── main.js             # Public UI rendering, theme & interactions
-│   └── admin.js            # Admin authentication, CRUD & live preview
+│   ├── firebase-config.js  # Firebase setup and your owner email
+│   ├── data.js             # Default portfolio information
+│   ├── main.js             # Public page logic and theme switcher
+│   └── admin.js            # Admin panel logic, photo compression, and forms
 └── assets/
-    ├── Aakash_Patil_Resume.pdf # Downloadable resume PDF
-    └── profile.jpg         # Profile photo (with automatic fallback to "AP")
+    ├── Aakash_Patil_Resume.pdf # Resume PDF
+    └── profile.svg         # Fallback graphic
 ```
 
 ---
 
 ## 🛠️ Step-by-Step Setup Guide
 
-### 1. Create a Free Firebase Project (Spark Plan)
-1. Go to the [Firebase Console](https://console.firebase.google.com/) and sign in with your Google account.
-2. Click **Add Project** and name it (e.g. `aakash-portfolio`).
-3. Disable Google Analytics (optional, not required) and click **Create Project**.
-4. Once created, click the **Web icon (`</>`)** on the dashboard to register a web app.
-5. Enter an app nickname (e.g., `Portfolio Web`) and click **Register App**.
-6. Copy the `firebaseConfig` object values.
+### 1. Create a free Firebase project
+1. Visit the [Firebase Console](https://console.firebase.google.com/) and log in with your Google account.
+2. Click **Add project** and choose a name (for example, `aakash-portfolio`).
+3. Click **Continue** and create the project (Google Analytics is not required).
+4. On your project home page, click the **Web icon (`</>`)** to add a web app.
+5. Give it a nickname and click **Register app**.
+6. Copy the values from `firebaseConfig`.
 
-### 2. Configure Firebase in Your Code
+---
+
+### 2. Add your keys to the project
 Open `js/firebase-config.js` and paste your project values:
 ```javascript
 export const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "your-project-id.firebaseapp.com",
-  projectId: "your-project-id",
-  storageBucket: "your-project-id.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "YOUR_API_KEY_HERE",
+  authDomain: "your-portfolio.firebaseapp.com",
+  projectId: "your-portfolio",
+  storageBucket: "your-portfolio.appspot.com",
+  messagingSenderId: "1234567890",
+  appId: "1:1234567890:web:abcdef123456"
 };
+
+export const OWNER_EMAIL = "patilaakash0081@gmail.com";
 ```
-> **Security Note:** It is completely safe and standard practice for these keys to exist in client-side code. Firebase security is strictly handled on Google's servers through Authentication and Firestore Security Rules.
 
 ---
 
-### 3. Turn on Google Sign-In
-1. In the Firebase Console, go to **Build** → **Authentication** in the left sidebar.
-2. Click **Get Started**.
-3. Under the **Sign-in method** tab, click **Google**.
-4. Toggle **Enable**, choose your support email, and click **Save**.
-5. Under **Settings** → **Authorized domains**, ensure `localhost` and your GitHub Pages domain (e.g. `aakash-jpg01.github.io`) are listed.
+### 3. Turn on Google sign-in
+1. In the Firebase Console, go to **Build** → **Authentication**.
+2. Click **Get started**.
+3. Under **Sign-in method**, choose **Google**.
+4. Turn on the **Enable** toggle, choose your email as the support email, and click **Save**.
+5. Under **Settings** → **Authorized domains**, make sure `localhost` and your GitHub Pages domain (for example `aakash-jpg01.github.io`) are listed.
 
 ---
 
-### 4. Create Cloud Firestore Database & Deploy Security Rules
+### 4. Create Firestore and deploy security rules
 1. In the Firebase Console, go to **Build** → **Firestore Database**.
-2. Click **Create Database**.
-3. Choose a location closest to your target audience (e.g., `asia-south1` Mumbai) and select **Start in production mode**.
-4. Click **Create**.
-5. Once created, click the **Rules** tab at the top.
-6. Replace all existing text with the exact content from `firestore.rules`:
+2. Click **Create database**.
+3. Choose a region near you (for example, `asia-south1` Mumbai) and select **Start in production mode**.
+4. Once the database is ready, click the **Rules** tab at the top.
+5. Replace everything in the editor with this code:
 
 ```javascript
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
+    // Helper function to check if user is the authenticated owner
     function isOwner() {
       return request.auth != null && 
              request.auth.token.email == "patilaakash0081@gmail.com";
     }
 
-    match /{document=**} {
-      // Anyone can view the portfolio
+    // Main portfolio document
+    match /portfolio/{docId} {
       allow read: if true;
-      
-      // ONLY Aakash Patil can write, edit, or delete
+      allow write: if isOwner();
+    }
+
+    // Certificates collection
+    match /certificates/{certId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Custom sections collection
+    match /customSections/{sectionId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // All other collections and documents
+    match /{document=**} {
+      allow read: if true;
       allow write: if isOwner();
     }
   }
 }
 ```
-7. Click **Publish**.
+6. Click **Publish**.
 
 ---
 
-### 5. Verify Your Owner Email
-Your email is configured as:
-```text
-patilaakash0081@gmail.com
-```
-- It is set in `firestore.rules` (database protection).
-- It is set in `js/firebase-config.js` as `OWNER_EMAIL` (UI portal guard).
-- If you ever change your email address, update it in both places.
+### 5. How to add a new certificate
+1. Open `admin.html` in your browser.
+2. Sign in with `patilaakash0081@gmail.com`.
+3. In the sidebar, click **Certifications**.
+4. Click **+ Add new certificate**.
+5. Type the certificate name, who gave it (e.g. Microsoft), and optional date.
+6. Click **Choose photo** to pick a JPG or PNG from your computer. The photo is automatically resized in your browser to under 500 KB.
+7. Paste an optional verify link (or Google Drive link).
+8. Click **Save certificate**.
+9. On your public site, clicking the card will now open the viewer panel below the cards!
 
 ---
 
-### 6. Adding a New Achievement from the Admin Page
-1. Open `admin.html` in your browser (or visit `https://<username>.github.io/<repo>/admin.html`).
-2. Click **Sign In with Google** and choose `patilaakash0081@gmail.com`.
-3. You will immediately be granted access to the dashboard.
-4. On the sidebar, click **Achievements** (selected by default).
-5. Click **+ Add New Achievement**.
-6. Fill in:
-   - **Title**: (e.g., `Google Cloud Skill Boost Badges`)
-   - **Category**: (Certification, Award, Hackathon, Project, Course, Other)
-   - **Date / Year**: (e.g., `2024`)
-   - **Description**: Details about your milestone.
-   - *(Optional)* Link & Image URL.
-7. Notice the **Live Preview** updating in real time.
-8. Click **Save Achievement**. The change is instantly synced to Cloud Firestore and your public portfolio!
+### 6. How to add a custom section (like Hobbies or Volunteering)
+1. Open `admin.html` and sign in.
+2. In the sidebar, click **+ Add new section**.
+3. Type the section name (e.g. "Hobbies") and choose a layout:
+   - Text paragraph
+   - Cards
+   - Simple list
+   - Timeline
+   - Image gallery
+4. Choose whether to show it in the top navbar.
+5. Click **Create section**.
+6. Click **Add new item** to add content with title, description, and optional photo.
 
 ---
 
-### 7. Deploying to GitHub Pages
-1. Initialize git (if not already done) and commit all files:
+### 7. Deploy to GitHub Pages
+1. Commit all files to git:
    ```bash
-   git init
    git add .
-   git commit -m "Initial commit of Aakash Patil portfolio"
+   git commit -m "Update portfolio with certificate viewer and custom sections"
    ```
-2. Create a repository on GitHub (e.g., `portfolio`).
-3. Connect and push your code:
+2. Push to your GitHub repository:
    ```bash
-   git branch -M main
    git remote add origin https://github.com/aakash-jpg01/portfolio.git
+   git branch -M main
    git push -u origin main
    ```
-4. On GitHub, go to your repository **Settings** → **Pages**.
-5. Under **Build and deployment** > **Branch**, select `main` branch and `/ (root)` folder.
-6. Click **Save**.
-7. In 1–2 minutes, your site will be live at:
-   `https://aakash-jpg01.github.io/portfolio/`
-
----
-
-### 8. Contact Form Integration (Optional)
-To receive messages directly to your inbox:
-1. Sign up for a free account at [Formspree](https://formspree.io).
-2. Create a form and copy your endpoint URL (e.g. `https://formspree.io/f/xbjnqwe`).
-3. In `js/main.js`, uncomment and insert your Formspree URL under `contactForm.addEventListener('submit', ...)`.
-
----
-
-## 🔒 Security Summary
-- **Public visitors**: Can only send `GET` requests (read-only).
-- **Admin portal**: Protected by Firebase Google OAuth and Cloud Firestore security rules.
-- Non-owner users who attempt to log in are instantly flagged with an "Access Denied" shield and signed out.
+3. In GitHub, go to your repository **Settings** → **Pages**.
+4. Under **Branch**, select `main` and `/ (root)` folder.
+5. Click **Save**. Your site will be online in about 1 minute!

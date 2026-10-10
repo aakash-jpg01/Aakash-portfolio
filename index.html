@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aakash Patil | Computer Science Engineering Student & Developer</title>
+  <title>Aakash Patil | Portfolio</title>
   
   <!-- Primary Meta Tags -->
-  <meta name="title" content="Aakash Patil | Computer Science Engineering Student & Developer">
-  <meta name="description" content="Portfolio of Aakash Patil - Computer Science Engineering student (B.E., 2023-2027) at SNPIT, Surat. Exploring Gen AI, Cloud Computing, Python & Flask Development.">
+  <meta name="title" content="Aakash Patil | Portfolio">
+  <meta name="description" content="Portfolio of Aakash Patil. Computer science student at SNPIT, Surat. Exploring Gen AI, cloud, and web development.">
   <meta name="author" content="Aakash Patil">
-  <meta name="keywords" content="Aakash Patil, Computer Science, Portfolio, Gen AI, Cloud, Python, Flask, Surat, SNPIT, Software Engineer">
+  <meta name="keywords" content="Aakash Patil, computer science, portfolio, Gen AI, cloud, Python, Flask, Surat">
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://aakash-jpg01.github.io/portfolio/">
-  <meta property="og:title" content="Aakash Patil | Computer Science Engineering Student">
-  <meta property="og:description" content="Entry-level developer passionate about Gen AI, Cloud Computing, Python, Flask, and scalable systems.">
-  <meta property="og:image" content="assets/profile.jpg">
+  <meta property="og:title" content="Aakash Patil | Portfolio">
+  <meta property="og:description" content="Computer science student portfolio. View my projects, skills, and certificates.">
+  <meta property="og:image" content="assets/profile.svg">
 
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image">
   <meta property="twitter:title" content="Aakash Patil | Portfolio">
-  <meta property="twitter:description" content="Computer Science student & developer portfolio. Discover my projects, experience, and skills.">
-  <meta property="twitter:image" content="assets/profile.jpg">
+  <meta property="twitter:description" content="Computer science student portfolio. View my projects, skills, and certificates.">
+  <meta property="twitter:image" content="assets/profile.svg">
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='25' fill='%230284c7'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='48' fill='white'>AP</text></svg>">
@@ -60,22 +60,23 @@
   <!-- Navbar -->
   <header class="navbar" id="navbar">
     <div class="container nav-container">
-      <a href="#hero" class="nav-brand" aria-label="Aakash Patil Home">
+      <a href="#hero" class="nav-brand" aria-label="Aakash Patil home">
         <span class="brand-badge">AP</span>
         <span class="brand-text">Aakash Patil</span>
       </a>
 
       <!-- Desktop Nav Menu -->
-      <nav aria-label="Main Navigation">
+      <nav aria-label="Main navigation">
         <ul class="nav-menu" id="nav-menu">
           <li><a href="#hero" class="nav-link active">Home</a></li>
-          <li><a href="#about" class="nav-link">About</a></li>
-          <li><a href="#skills" class="nav-link">Skills</a></li>
-          <li><a href="#projects" class="nav-link">Projects</a></li>
-          <li><a href="#experience" class="nav-link">Experience</a></li>
-          <li><a href="#achievements" class="nav-link">Achievements</a></li>
-          <li><a href="#education" class="nav-link">Education</a></li>
-          <li><a href="#contact" class="nav-link">Contact</a></li>
+          <li data-nav-section="about"><a href="#about" class="nav-link">About</a></li>
+          <li data-nav-section="skills"><a href="#skills" class="nav-link">Skills</a></li>
+          <li data-nav-section="projects"><a href="#projects" class="nav-link">Projects</a></li>
+          <li data-nav-section="experience"><a href="#experience" class="nav-link">Experience</a></li>
+          <li data-nav-section="achievements"><a href="#achievements" class="nav-link">Achievements</a></li>
+          <li data-nav-section="education"><a href="#education" class="nav-link">Education</a></li>
+          <li data-nav-section="contact"><a href="#contact" class="nav-link">Contact</a></li>
+          <!-- Dynamic custom section navbar links will be appended here -->
         </ul>
       </nav>
 
@@ -83,7 +84,7 @@
       <div class="nav-actions">
         <!-- 3-Mode Theme Switcher -->
         <div class="theme-switcher" id="theme-switcher">
-          <button class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Select color theme" title="Switch Theme">
+          <button class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch theme" title="Switch theme">
             <i data-lucide="sun" id="theme-icon-indicator"></i>
           </button>
           <ul class="theme-dropdown" id="theme-dropdown" role="menu">
@@ -100,7 +101,7 @@
         </div>
 
         <!-- Mobile Menu Button -->
-        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Open menu" aria-expanded="false">
           <i data-lucide="menu"></i>
         </button>
       </div>
@@ -115,7 +116,7 @@
           <div class="hero-content reveal-on-scroll">
             <div class="hero-greeting">
               <i data-lucide="sparkles" style="width: 18px; height: 18px;"></i>
-              <span>Hello, I'm</span>
+              <span>Hello, I am</span>
             </div>
             <h1 class="hero-name" id="hero-name">Aakash Patil</h1>
             <div class="hero-typing-wrap" aria-live="polite">
@@ -124,33 +125,43 @@
               <span class="typing-cursor" aria-hidden="true"></span>
             </div>
             <p class="hero-bio" id="hero-bio">
-              Computer Science Engineering student (B.E., 2023-2027), looking for an entry-level / internship role.
+              Computer science engineering student (B.E., 2023-2027), looking for an entry-level or internship role.
             </p>
             
             <div class="hero-actions">
-              <a href="#projects" class="btn btn-primary">
+              <a href="#projects" class="btn btn-primary" id="btn-hero-projects">
                 <i data-lucide="folder-git-2" style="width: 18px; height: 18px;"></i>
-                View Projects
+                View projects
               </a>
               <a href="assets/Aakash_Patil_Resume.pdf" download="Aakash_Patil_Resume.pdf" class="btn btn-outline" id="hero-resume-btn" target="_blank" rel="noopener">
                 <i data-lucide="download" style="width: 18px; height: 18px;"></i>
-                Download Resume
+                Download resume
               </a>
-              <a href="#contact" class="btn btn-outline">
+              <a href="#contact" class="btn btn-outline" id="btn-hero-contact">
                 <i data-lucide="mail" style="width: 18px; height: 18px;"></i>
-                Contact Me
+                Contact me
               </a>
             </div>
 
+            <!-- Social Links: inline SVGs with currentColor so they never show as empty boxes -->
             <div class="hero-socials" id="hero-socials">
-              <a href="https://github.com/aakash-jpg01" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="GitHub Profile">
-                <i data-lucide="github"></i>
+              <a href="https://github.com/aakash-jpg01" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                </svg>
               </a>
-              <a href="https://linkedin.com/in/aakash-patil-30b630301" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="LinkedIn Profile">
-                <i data-lucide="linkedin"></i>
+              <a href="https://linkedin.com/in/aakash-patil-30b630301" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="LinkedIn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                  <rect x="2" y="9" width="4" height="12"></rect>
+                  <circle cx="4" cy="4" r="2"></circle>
+                </svg>
               </a>
-              <a href="mailto:patilaakash0081@gmail.com" class="social-icon-btn" aria-label="Send Email">
-                <i data-lucide="mail"></i>
+              <a href="mailto:patilaakash0081@gmail.com" class="social-icon-btn" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
               </a>
             </div>
           </div>
@@ -159,17 +170,17 @@
             <div class="avatar-container">
               <div class="avatar-inner">
                 <img 
-                  src="assets/profile.jpg" 
-                  alt="Aakash Patil Profile Photo" 
+                  src="" 
+                  alt="Aakash Patil" 
                   class="avatar-img" 
                   id="avatar-img"
-                  onerror="this.style.display='none'; document.getElementById('avatar-fallback').style.display='flex';"
+                  style="display: none;"
                 >
-                <div class="avatar-fallback" id="avatar-fallback">AP</div>
+                <div class="avatar-fallback" id="avatar-fallback" style="display: flex;">AP</div>
               </div>
               <div class="avatar-status-pill">
                 <span class="status-dot"></span>
-                <span>Open for Opportunities</span>
+                <span>Open for work</span>
               </div>
             </div>
           </div>
@@ -181,43 +192,23 @@
     <section class="section-alt" id="about">
       <div class="container">
         <div class="section-header reveal-on-scroll">
-          <span class="section-tag">About Me</span>
-          <h2 class="section-title">Background & Drive</h2>
-          <p class="section-subtitle">A quick introduction to who I am and what fuels my curiosity</p>
+          <span class="section-tag">About me</span>
+          <h2 class="section-title">About me</h2>
+          <p class="section-subtitle">A short introduction about who I am and what I like to do</p>
         </div>
 
         <div class="about-grid">
           <div class="about-text reveal-on-scroll">
             <p id="about-summary">
-              Motivated Computer Science student who wants to use programming and problem-solving skills in real-world projects, and keeps learning new technologies.
+              Motivated computer science student who wants to use programming and problem-solving skills in real projects, and keeps learning new technologies.
             </p>
             <p>
-              Currently pursuing a Bachelor of Engineering in Computer Science & Engineering at S. N. Patel Institute of Technology (SNPIT). Passionate about Generative AI architectures, Cloud solutions, and robust web applications.
+              Currently studying Computer Science and Engineering at S. N. Patel Institute of Technology (SNPIT). Interested in Generative AI, cloud computing, and web applications.
             </p>
           </div>
 
           <div class="quick-facts-grid reveal-on-scroll" id="quick-facts-container">
-            <!-- Dynamic / Fallback Quick Facts -->
-            <div class="fact-card">
-              <div class="fact-icon"><i data-lucide="map-pin"></i></div>
-              <div class="fact-label">Location</div>
-              <div class="fact-value">Surat, Gujarat</div>
-            </div>
-            <div class="fact-card">
-              <div class="fact-icon"><i data-lucide="graduation-cap"></i></div>
-              <div class="fact-label">Education</div>
-              <div class="fact-value">B.E. CSE, SNPIT</div>
-            </div>
-            <div class="fact-card">
-              <div class="fact-icon"><i data-lucide="award"></i></div>
-              <div class="fact-label">CGPA</div>
-              <div class="fact-value">9.20</div>
-            </div>
-            <div class="fact-card">
-              <div class="fact-icon"><i data-lucide="sparkles"></i></div>
-              <div class="fact-label">Interests</div>
-              <div class="fact-value">Gen AI, Cloud, Web Dev</div>
-            </div>
+            <!-- Populated by JavaScript -->
           </div>
         </div>
       </div>
@@ -227,9 +218,9 @@
     <section id="skills">
       <div class="container">
         <div class="section-header reveal-on-scroll">
-          <span class="section-tag">Technical Competencies</span>
-          <h2 class="section-title">Skills & Technologies</h2>
-          <p class="section-subtitle">Categorized technical and professional capabilities honed through coursework and real-world projects</p>
+          <span class="section-tag">Skills</span>
+          <h2 class="section-title">Skills and tools</h2>
+          <p class="section-subtitle">Technologies and tools I use for projects and coursework</p>
         </div>
 
         <div class="skills-grid" id="skills-grid">
@@ -242,17 +233,14 @@
     <section class="section-alt" id="projects">
       <div class="container">
         <div class="section-header reveal-on-scroll">
-          <span class="section-tag">Featured Works</span>
-          <h2 class="section-title">Projects & Applications</h2>
-          <p class="section-subtitle">Real-world systems spanning full-stack applications, AI integrations, and embedded hardware</p>
+          <span class="section-tag">Projects</span>
+          <h2 class="section-title">Projects and work</h2>
+          <p class="section-subtitle">Apps, AI tools, and hardware projects I built</p>
         </div>
 
-        <!-- Filter Bar -->
+        <!-- Dynamic Filter Bar -->
         <div class="filter-bar reveal-on-scroll" id="projects-filter-bar">
-          <button class="filter-btn active" data-filter="all">All</button>
-          <button class="filter-btn" data-filter="Web">Web</button>
-          <button class="filter-btn" data-filter="AI">AI</button>
-          <button class="filter-btn" data-filter="IoT">IoT</button>
+          <!-- Built dynamically from real project categories in main.js -->
         </div>
 
         <!-- Projects Grid -->
@@ -266,9 +254,9 @@
     <section id="experience">
       <div class="container">
         <div class="section-header reveal-on-scroll">
-          <span class="section-tag">Career Path</span>
-          <h2 class="section-title">Work & Internships</h2>
-          <p class="section-subtitle">Hands-on industry experience building solutions and leading technical teams</p>
+          <span class="section-tag">Experience</span>
+          <h2 class="section-title">Work and internships</h2>
+          <p class="section-subtitle">Teams I led and real projects I worked on</p>
         </div>
 
         <div class="timeline" id="experience-timeline">
@@ -281,9 +269,9 @@
     <section class="section-alt" id="achievements">
       <div class="container">
         <div class="section-header reveal-on-scroll">
-          <span class="section-tag">Milestones</span>
-          <h2 class="section-title">Honors & Achievements</h2>
-          <p class="section-subtitle">Recognitions, certifications, and technical accomplishments</p>
+          <span class="section-tag">Achievements</span>
+          <h2 class="section-title">Honors and achievements</h2>
+          <p class="section-subtitle">Badges, awards, and milestones</p>
         </div>
 
         <!-- Category Filter -->
@@ -303,7 +291,7 @@
 
         <div id="achievements-pagination-wrap" style="text-align: center; margin-top: 2.5rem; display: none;">
           <button class="btn btn-outline" id="load-more-achievements-btn">
-            <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i> Show More
+            <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i> Show more
           </button>
         </div>
       </div>
@@ -313,16 +301,16 @@
     <section id="education">
       <div class="container">
         <div class="section-header reveal-on-scroll">
-          <span class="section-tag">Credentials</span>
-          <h2 class="section-title">Education & Certifications</h2>
-          <p class="section-subtitle">Academic foundations and professional cloud & AI accreditations</p>
+          <span class="section-tag">Education</span>
+          <h2 class="section-title">Education and certificates</h2>
+          <p class="section-subtitle">My college studies and cloud certificates</p>
         </div>
 
         <div class="edu-cert-grid">
           <!-- Education Column -->
           <div class="reveal-on-scroll">
-            <h3 style="font-size: 1.4rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
-              <i data-lucide="graduation-cap" style="color: var(--primary);"></i> Academic Education
+            <h3 style="font-size: 1.35rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-lucide="graduation-cap" style="color: var(--primary);"></i> College and school
             </h3>
             <div id="education-container">
               <!-- Populated by JavaScript -->
@@ -331,37 +319,68 @@
 
           <!-- Certifications Column -->
           <div class="reveal-on-scroll">
-            <h3 style="font-size: 1.4rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
-              <i data-lucide="award" style="color: var(--primary);"></i> Certifications
+            <h3 style="font-size: 1.35rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-lucide="award" style="color: var(--primary);"></i> Certificates
             </h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+              Click any certificate card to view details.
+            </p>
             <div class="cert-grid" id="certifications-container">
               <!-- Populated by JavaScript -->
+            </div>
+
+            <!-- Certificate Viewer Panel (Opens directly below cards) -->
+            <div class="cert-viewer-panel" id="cert-viewer-panel" aria-live="polite">
+              <div class="cert-viewer-header">
+                <div>
+                  <h4 class="cert-viewer-title" id="cert-viewer-title">Certificate title</h4>
+                  <p class="cert-viewer-subtitle" id="cert-viewer-subtitle">Given by Issuer</p>
+                </div>
+                <button class="btn btn-outline btn-sm" id="cert-viewer-close-btn" aria-label="Close certificate view">
+                  <i data-lucide="x" style="width: 14px; height: 14px;"></i> Close
+                </button>
+              </div>
+              <div class="cert-viewer-img-wrap" id="cert-viewer-img-wrap">
+                <img src="" alt="Certificate view" id="cert-viewer-img" class="cert-viewer-img">
+                <div id="cert-viewer-placeholder" style="display: none; padding: 2rem; color: var(--text-muted); text-align: center;">
+                  Certificate image not added yet.
+                </div>
+              </div>
+              <div class="cert-viewer-actions" id="cert-viewer-actions">
+                <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="cert-viewer-verify-btn">
+                  <i data-lucide="external-link" style="width: 14px; height: 14px;"></i> Verify certificate
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- CUSTOM SECTIONS CONTAINER (Dynamic from admin / Firestore) -->
+    <div id="custom-sections-container"></div>
+
     <!-- 9. CONTACT SECTION -->
     <section class="section-alt" id="contact">
       <div class="container">
         <div class="section-header reveal-on-scroll">
-          <span class="section-tag">Get in Touch</span>
-          <h2 class="section-title">Let's Connect</h2>
-          <p class="section-subtitle" id="contact-availability">Open to internships and entry-level roles. Let's connect!</p>
+          <span class="section-tag">Contact</span>
+          <h2 class="section-title">Contact me</h2>
+          <p class="section-subtitle" id="contact-availability">I am looking for internships and entry-level jobs. Send me a message.</p>
         </div>
 
         <div class="contact-grid">
-          <!-- Contact Direct Details -->
+          <!-- Direct Details -->
           <div class="contact-info reveal-on-scroll">
             <div class="contact-card">
               <div class="contact-card-icon"><i data-lucide="mail"></i></div>
               <div class="contact-card-text">
                 <label>Email</label>
-                <div style="display: flex; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                   <a href="mailto:patilaakash0081@gmail.com" id="contact-email-link">patilaakash0081@gmail.com</a>
-                  <button class="copy-btn" id="copy-email-btn" title="Copy email address" aria-label="Copy email">
-                    <i data-lucide="copy" style="width: 16px; height: 16px;"></i>
+                  <button class="btn btn-outline btn-sm" id="copy-email-btn" title="Copy email address" aria-label="Copy email">
+                    <i data-lucide="copy" style="width: 14px; height: 14px;"></i>
+                    <span id="copy-email-text">Copy email</span>
                   </button>
                 </div>
               </div>
@@ -388,26 +407,26 @@
           <div class="contact-form-card reveal-on-scroll">
             <form id="contact-form" novalidate>
               <div class="form-group" id="fg-name">
-                <label for="form-name">Your Name</label>
-                <input type="text" id="form-name" class="form-control" placeholder="Jane Doe" required>
-                <div class="form-error-msg">Please enter your name.</div>
+                <label for="form-name">Your name</label>
+                <input type="text" id="form-name" class="form-control" placeholder="Type your name here" required>
+                <div class="form-error-msg">Please type your name.</div>
               </div>
 
               <div class="form-group" id="fg-email">
-                <label for="form-email">Your Email</label>
-                <input type="email" id="form-email" class="form-control" placeholder="jane@example.com" required>
-                <div class="form-error-msg">Please enter a valid email address.</div>
+                <label for="form-email">Your email</label>
+                <input type="email" id="form-email" class="form-control" placeholder="Type your email here" required>
+                <div class="form-error-msg">Please type a correct email.</div>
               </div>
 
               <div class="form-group" id="fg-message">
-                <label for="form-message">Your Message</label>
-                <textarea id="form-message" class="form-control" rows="4" placeholder="Hello Aakash, I would like to discuss an opportunity..." required></textarea>
-                <div class="form-error-msg">Please enter your message (at least 10 characters).</div>
+                <label for="form-message">Your message</label>
+                <textarea id="form-message" class="form-control" rows="4" placeholder="Type your message here" required></textarea>
+                <div class="form-error-msg">Please type your message.</div>
               </div>
 
               <button type="submit" class="btn btn-primary" id="form-submit-btn" style="width: 100%;">
                 <i data-lucide="send" style="width: 18px; height: 18px;"></i>
-                Send Message
+                Send message
               </button>
             </form>
           </div>
@@ -423,8 +442,8 @@
         &copy; <span id="current-year">2026</span> Aakash Patil. All rights reserved.
       </div>
       <!-- Subtle Owner Admin Link -->
-      <a href="admin.html" class="admin-subtle-link" title="Owner Admin Portal">
-        <i data-lucide="shield" style="width: 12px; height: 12px;"></i> Admin Access
+      <a href="admin.html" class="admin-subtle-link" title="Owner admin portal">
+        <i data-lucide="shield" style="width: 12px; height: 12px;"></i> Admin login
       </a>
     </div>
   </footer>

@@ -2,19 +2,33 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Helper function to check if the user is the authenticated owner
+    // Check if user is the authenticated owner
     function isOwner() {
       return request.auth != null && 
              request.auth.token.email == "patilaakash0081@gmail.com";
-             // NOTE: If you change your owner email, update it here as well.
     }
 
-    // Portfolio documents (profile, about, skills, projects, experience, achievements, education, certifications)
-    match /{document=**} {
-      // Anyone can read portfolio content (public visitor view)
+    // Main portfolio content document
+    match /portfolio/{docId} {
       allow read: if true;
-      
-      // ONLY the authenticated owner matching the email can create, update, or delete
+      allow write: if isOwner();
+    }
+
+    // Certificates collection (each certificate is its own document)
+    match /certificates/{certId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Custom sections collection
+    match /customSections/{sectionId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Catch-all fallback for any other portfolio data
+    match /{document=**} {
+      allow read: if true;
       allow write: if isOwner();
     }
   }
