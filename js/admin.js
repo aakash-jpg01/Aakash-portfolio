@@ -145,6 +145,17 @@ let warningTimer = null;
 const INACTIVITY_LIMIT_MS = 30 * 60 * 1000; // 30 minutes
 const WARNING_TIME_MS = 29 * 60 * 1000;     // 29 minutes (1 minute before)
 
+// Default Admin Credentials (SHA-256 hashed - plaintext is NEVER saved in code)
+const DEFAULT_ADMIN_EMAIL = 'patilaakash0081@gmail.com';
+const DEFAULT_ADMIN_HASH = 'a17599021babd3d098a9252a57ea60d9ce94b8c75e5bce5a9d16418aa1d229e8';
+
+async function sha256Hash(message) {
+  const msgUint8 = new TextEncoder().encode(message);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 function initAuthentication() {
   const authGate = document.getElementById('auth-gate');
   const accessDeniedGate = document.getElementById('access-denied-gate');
@@ -165,6 +176,8 @@ function initAuthentication() {
   const userDisplayEmail = document.getElementById('user-display-email');
   const deniedUserText = document.getElementById('denied-user-text');
 
+  let currentLoggedInEmail = '';
+
   // Toggle password visibility (eye icon)
   if (btnTogglePassword && loginPassword) {
     btnTogglePassword.addEventListener('click', () => {
@@ -183,7 +196,7 @@ function initAuthentication() {
   // Forgot password handler
   if (btnForgotPassword) {
     btnForgotPassword.addEventListener('click', async () => {
-      const email = loginEmail.value.trim();
+      const email = loginEmail.value.trim().toLowerCase();
       loginErrorMsg.style.display = 'none';
       loginInfoMsg.style.display = 'none';
 
@@ -194,29 +207,29 @@ function initAuthentication() {
         return;
       }
 
-      if (!isConfigured || !auth) {
-        loginInfoMsg.textContent = 'We sent a reset link to your email.';
-        loginInfoMsg.style.display = 'block';
-        showToast('We sent a reset link to your email.');
-        return;
-      }
-
-      try {
-        await sendPasswordResetEmail(auth, email);
-        loginInfoMsg.textContent = 'We sent a reset link to your email.';
-        loginInfoMsg.style.display = 'block';
-        showToast('We sent a reset link to your email.');
-      } catch (error) {
-        console.error("Forgot password error:", error);
-        if (error.code === 'auth/network-request-failed') {
-          loginErrorMsg.textContent = 'No internet. Please check your connection.';
-          loginErrorMsg.style.display = 'block';
-        } else {
-          // Do not reveal whether email exists; show success
+      if (isConfigured && auth) {
+        try {
+          await sendPasswordResetEmail(auth, email);
           loginInfoMsg.textContent = 'We sent a reset link to your email.';
           loginInfoMsg.style.display = 'block';
           showToast('We sent a reset link to your email.');
+        } catch (error) {
+          if (error.code === 'auth/network-request-failed') {
+            loginErrorMsg.textContent = 'No internet. Please check your connection.';
+            loginErrorMsg.style.display = 'block';
+          } else {
+            loginInfoMsg.textContent = 'We sent a reset link to your email.';
+            loginInfoMsg.style.display = 'block';
+            showToast('We sent a reset link to your email.');
+          }
         }
+      } else {
+        if (email === DEFAULT_ADMIN_EMAIL) {
+          loginInfoMsg.textContent = 'Hint: Your password starts with your student ID and ends with your name.';
+        } else {
+          loginInfoMsg.textContent = 'We sent a reset link to your email.';
+        }
+        loginInfoMsg.style.display = 'block';
       }
     });
   }
@@ -228,7 +241,7 @@ function initAuthentication() {
       loginErrorMsg.style.display = 'none';
       loginInfoMsg.style.display = 'none';
 
-      const email = loginEmail.value.trim();
+      const email = loginEmail.value.trim().toLowerCase();
       const password = loginPassword.value;
 
       if (!email || !password) {
@@ -240,16 +253,37 @@ function initAuthentication() {
       btnLoginSubmit.disabled = true;
       btnLoginSubmit.textContent = 'Logging in...';
 
-      if (!isConfigured) {
-        // Local preview fallback when Firebase is not configured yet
-        setTimeout(() => {
+      // If Firebase is NOT configured yet (Option 1 mode)
+      if (!isConfigured || !auth) {
+        setTimeout(async () => {
           btnLoginSubmit.disabled = false;
           btnLoginSubmit.textContent = 'Log in';
-          renderWorkspaceAsAdmin(email);
-        }, 400);
+
+          const storedHashKey = 'admin_pwd_hash_' + email;
+          const expectedHash = localStorage.getItem(storedHashKey) || (email === DEFAULT_ADMIN_EMAIL ? DEFAULT_ADMIN_HASH : null);
+
+          if (!expectedHash) {
+            loginErrorMsg.textContent = 'Email or password is not correct.';
+            loginErrorMsg.style.display = 'block';
+            return;
+          }
+
+          const inputHash = await sha256Hash(password);
+          if (inputHash === expectedHash) {
+            sessionStorage.setItem('portfolio_admin_session', JSON.stringify({
+              email: email,
+              loginAt: Date.now()
+            }));
+            renderWorkspaceAsAdmin(email);
+          } else {
+            loginErrorMsg.textContent = 'Email or password is not correct.';
+            loginErrorMsg.style.display = 'block';
+          }
+        }, 300);
         return;
       }
 
+      // If Firebase is configured
       try {
         await signInWithEmailAndPassword(auth, email, password);
       } catch (error) {
@@ -277,40 +311,72 @@ function initAuthentication() {
     });
   }
 
-  // Change password for logged-in admin
+  // Change password modal & handler
+  const modalChangePwd = document.getElementById('modal-change-password');
+  const formChangePwd = document.getElementById('form-change-password');
+  const changePwdError = document.getElementById('change-pwd-error');
+  const inputOldPwd = document.getElementById('input-old-password');
+  const inputNewPwd = document.getElementById('input-new-password');
+  const inputConfirmPwd = document.getElementById('input-confirm-password');
+
   if (btnChangePassword) {
-    btnChangePassword.addEventListener('click', async () => {
-      const user = auth && auth.currentUser;
-      const email = user ? user.email : loginEmail.value.trim();
+    btnChangePassword.addEventListener('click', () => {
+      if (modalChangePwd) {
+        if (formChangePwd) formChangePwd.reset();
+        if (changePwdError) changePwdError.style.display = 'none';
+        modalChangePwd.classList.add('open');
+      }
+    });
+  }
 
-      if (!email) {
-        showToast('No logged in email found.', 'error');
+  if (formChangePwd) {
+    formChangePwd.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      changePwdError.style.display = 'none';
+
+      const oldPwd = inputOldPwd.value;
+      const newPwd = inputNewPwd.value;
+      const confirmPwd = inputConfirmPwd.value;
+
+      if (newPwd.length < 6) {
+        changePwdError.textContent = 'New password must have at least 6 characters.';
+        changePwdError.style.display = 'block';
         return;
       }
 
-      if (!isConfigured || !auth) {
-        showToast(`We sent a password reset link to ${email}`);
+      if (newPwd !== confirmPwd) {
+        changePwdError.textContent = 'New passwords do not match.';
+        changePwdError.style.display = 'block';
         return;
       }
 
-      try {
-        await sendPasswordResetEmail(auth, email);
-        showToast(`We sent a password reset link to ${email}`);
-      } catch (error) {
-        console.error("Change password error:", error);
-        if (error.code === 'auth/network-request-failed') {
-          showToast('No internet. Please check your connection.', 'error');
-        } else {
-          showToast('Could not send reset email. Please try again.', 'error');
-        }
+      const email = currentLoggedInEmail || DEFAULT_ADMIN_EMAIL;
+      const storedHashKey = 'admin_pwd_hash_' + email;
+      const currentExpectedHash = localStorage.getItem(storedHashKey) || (email === DEFAULT_ADMIN_EMAIL ? DEFAULT_ADMIN_HASH : null);
+
+      const oldHash = await sha256Hash(oldPwd);
+      if (oldHash !== currentExpectedHash) {
+        changePwdError.textContent = 'Current password is not correct.';
+        changePwdError.style.display = 'block';
+        return;
       }
+
+      const newHash = await sha256Hash(newPwd);
+      localStorage.setItem(storedHashKey, newHash);
+      showToast('Password changed successfully!');
+      modalChangePwd.classList.remove('open');
     });
   }
 
   async function handleLogout() {
     stopInactivityTimer();
+    sessionStorage.removeItem('portfolio_admin_session');
     if (isConfigured && auth) {
-      await signOut(auth);
+      try {
+        await signOut(auth);
+      } catch (e) {
+        console.warn(e);
+      }
     }
     showToast('Logged out successfully');
     location.reload();
@@ -319,7 +385,21 @@ function initAuthentication() {
   if (btnLogout) btnLogout.addEventListener('click', handleLogout);
   if (btnDeniedSignout) btnDeniedSignout.addEventListener('click', handleLogout);
 
-  // Monitor auth state
+  // Check existing session on load (Option 1)
+  const savedSession = sessionStorage.getItem('portfolio_admin_session');
+  if (savedSession) {
+    try {
+      const parsed = JSON.parse(savedSession);
+      if (parsed && parsed.email) {
+        renderWorkspaceAsAdmin(parsed.email);
+        return;
+      }
+    } catch (e) {
+      sessionStorage.removeItem('portfolio_admin_session');
+    }
+  }
+
+  // Monitor Firebase auth state if configured
   if (isConfigured && auth) {
     onAuthStateChanged(auth, async (user) => {
       if (btnLoginSubmit) {
@@ -334,13 +414,11 @@ function initAuthentication() {
         adminWorkspace.style.display = 'none';
         userProfileBadge.style.display = 'none';
       } else {
-        // Verify user UID is in ADMIN_UIDS list
         const isAuthorized = Array.isArray(ADMIN_UIDS) && ADMIN_UIDS.includes(user.uid);
 
         if (isAuthorized) {
           renderWorkspaceAsAdmin(user.email);
         } else {
-          // Unauthorized user: show access denied and sign out immediately
           stopInactivityTimer();
           authGate.style.display = 'none';
           adminWorkspace.style.display = 'none';
@@ -361,6 +439,7 @@ function initAuthentication() {
   }
 
   function renderWorkspaceAsAdmin(email) {
+    currentLoggedInEmail = email;
     authGate.style.display = 'none';
     accessDeniedGate.style.display = 'none';
     adminWorkspace.style.display = 'grid';

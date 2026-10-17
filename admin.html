@@ -976,6 +976,35 @@
     </div>
   </div>
 
+  <!-- Change Password Modal -->
+  <div class="modal-overlay" id="modal-change-password">
+    <div class="modal-card" style="max-width: 440px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h3 style="font-size: 1.25rem; font-weight: 700;">Change password</h3>
+        <button type="button" class="btn btn-outline btn-sm modal-close-btn">&times;</button>
+      </div>
+      <div id="change-pwd-error" style="display: none; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius-md); background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); color: var(--danger); font-size: 0.875rem;"></div>
+      <form id="form-change-password">
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label style="font-size: 0.875rem; font-weight: 600;">Current password</label>
+          <input type="password" id="input-old-password" class="form-control" placeholder="Type current password" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label style="font-size: 0.875rem; font-weight: 600;">New password</label>
+          <input type="password" id="input-new-password" class="form-control" placeholder="Type new password" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label style="font-size: 0.875rem; font-weight: 600;">Confirm new password</label>
+          <input type="password" id="input-confirm-password" class="form-control" placeholder="Retype new password" required>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button type="button" class="btn btn-outline modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toast-container"></div>
 
