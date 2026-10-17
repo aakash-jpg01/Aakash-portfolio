@@ -1,6 +1,6 @@
 # 🚀 Aakash Patil — Developer Portfolio & Admin System
 
-A clean, modern, single-page portfolio website with a **public visitor view** and a **private owner admin panel** powered by Firebase Authentication (Google sign-in) and Cloud Firestore.
+A clean, modern, single-page portfolio website with a **public visitor view** and a **private owner admin panel** protected with **Email and Password login** and Cloud Firestore.
 
 Built with clean **HTML, CSS, and vanilla JavaScript (ES modules)**.
 
@@ -28,166 +28,133 @@ Built with clean **HTML, CSS, and vanilla JavaScript (ES modules)**.
    - Shows the certificate picture, who gave it, the date, and a "Verify certificate" button.
    - Keyboard friendly: press Enter or Space to open, Esc to close.
 5. **Private owner admin panel (`admin.html`)**:
-   - Protected with Google sign-in. Only `patilaakash0081@gmail.com` can log in.
-   - Non-owner visitors receive an "Access denied" notice and are signed out.
+   - **Email and Password login**: Only your 2 admin accounts can log in.
+   - **Show / Hide password toggle**: Eye icon to quickly reveal or hide password while typing.
+   - **Forgot password / Change password**: Sends a password reset link to the email.
+   - **Session persistence**: Session ends when the browser tab closes.
+   - **Auto log out after 30 minutes of inactivity**: Warns 1 minute before logging out.
    - **Profile photo tool**: Choose JPG or PNG. The browser resizes it to max 400x400 (under 150 KB) so you do not need paid Firebase Storage!
-   - **Certificates editor**: Add certificates with images (resized up to 1200px, under 500 KB) and verify links. Saved in their own Firestore documents under `certificates`.
-   - **Custom sections builder**: Click "Add new section" in the sidebar to create sections like "Hobbies" or "Volunteering" with multiple layouts (paragraph, cards, list, timeline, gallery).
+   - **Certificates editor**: Add certificates with images (resized up to 1200px, under 500 KB) and verify links.
+   - **Custom sections builder**: Add custom sections like "Hobbies" or "Volunteering" with multiple layouts.
    - **Show / Hide switches**: Turn any section on or off with a single click.
-   - **Add new item**: Easily add new skills, projects, experience, achievements, and education.
    - **Backup & Reset**: Export everything as a JSON file or reset to default text anytime.
-6. **Simple English and sentence case**:
-   - Plain words without confusing jargon.
 
 ---
 
-## 📁 File Structure
+## 🔒 Security Summary
 
-```
-portfolio/
-├── index.html              # Public portfolio page
-├── admin.html              # Private owner admin panel
-├── firestore.rules         # Security rules for Cloud Firestore
-├── README.md               # Instructions and documentation
-├── css/
-│   └── style.css           # Styling, colors, and responsive layout
-├── js/
-│   ├── firebase-config.js  # Firebase setup and your owner email
-│   ├── data.js             # Default portfolio information
-│   ├── main.js             # Public page logic and theme switcher
-│   └── admin.js            # Admin panel logic, photo compression, and forms
-└── assets/
-    ├── Aakash_Patil_Resume.pdf # Resume PDF
-    └── profile.svg         # Fallback graphic
-```
+- **Visitors**: Can only read public content. They cannot make any changes.
+- **Admin accounts**: Exactly TWO authorized user UIDs can write or edit data.
+- **Real security in Firestore rules**: Database access is checked directly by Google servers using Firestore Security Rules.
+- **No secrets in client code**: Passwords and secrets are never stored in JavaScript, HTML, localStorage, or Git.
 
 ---
 
 ## 🛠️ Step-by-Step Setup Guide
 
-### 1. Create a free Firebase project
-1. Visit the [Firebase Console](https://console.firebase.google.com/) and log in with your Google account.
-2. Click **Add project** and choose a name (for example, `aakash-portfolio`).
-3. Click **Continue** and create the project (Google Analytics is not required).
-4. On your project home page, click the **Web icon (`</>`)** to add a web app.
-5. Give it a nickname and click **Register app**.
-6. Copy the values from `firebaseConfig`.
+Follow these simple steps in your Firebase console:
 
----
+### 1. Turn on Email/Password and turn off Google
+1. Go to the [Firebase Console](https://console.firebase.google.com/) and open your project.
+2. In the left menu, click **Build** → **Authentication**.
+3. Click the **Sign-in method** tab.
+4. Click **Email/Password**:
+   - Turn **ON** the first toggle ("Email/Password").
+   - Leave "Email link (passwordless sign-in)" **OFF**.
+   - Click **Save**.
+5. If Google sign-in is listed, click it, turn it **OFF**, and click **Save**.
 
-### 2. Add your keys to the project
-Open `js/firebase-config.js` and paste your project values:
-```javascript
-export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY_HERE",
-  authDomain: "your-portfolio.firebaseapp.com",
-  projectId: "your-portfolio",
-  storageBucket: "your-portfolio.appspot.com",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abcdef123456"
-};
+### 2. Turn off public sign-up
+1. In **Authentication**, click the **Settings** tab at the top.
+2. Click **User actions**.
+3. Uncheck / turn **OFF** the toggle for **Enable create (sign-up)**.
+4. Click **Save**.
+   > This makes sure only YOU can create accounts from the Firebase console. Nobody on the internet can register an account.
 
-export const OWNER_EMAIL = "patilaakash0081@gmail.com";
-```
+### 3. Create your 2 admin accounts
+1. In **Authentication**, click the **Users** tab at the top.
+2. Click the **Add user** button.
+3. Type the email and password for **Admin 1** and click **Add user**.
+4. Click **Add user** again.
+5. Type the email and password for **Admin 2** and click **Add user**.
 
----
+### 4. Copy the two UIDs and paste them in your project
+Each user in the table has a column called **User UID** (a unique string of letters and numbers).
+1. Copy the UID of **Admin 1**.
+2. Copy the UID of **Admin 2**.
+3. Open `js/firebase-config.js` and paste them into `ADMIN_UIDS`:
+   ```javascript
+   export const ADMIN_UIDS = [
+     "PASTE_ADMIN_1_UID_HERE",
+     "PASTE_ADMIN_2_UID_HERE"
+   ];
+   ```
+4. Also open `firestore.rules` and paste the same two UIDs into the `isAdmin()` function:
+   ```javascript
+   function isAdmin() {
+     return request.auth != null && 
+            request.auth.uid in ["PASTE_ADMIN_1_UID_HERE", "PASTE_ADMIN_2_UID_HERE"];
+   }
+   ```
 
-### 3. Turn on Google sign-in
-1. In the Firebase Console, go to **Build** → **Authentication**.
-2. Click **Get started**.
-3. Under **Sign-in method**, choose **Google**.
-4. Turn on the **Enable** toggle, choose your email as the support email, and click **Save**.
-5. Under **Settings** → **Authorized domains**, make sure `localhost` and your GitHub Pages domain (for example `aakash-jpg01.github.io`) are listed.
-
----
-
-### 4. Create Firestore and deploy security rules
-1. In the Firebase Console, go to **Build** → **Firestore Database**.
-2. Click **Create database**.
-3. Choose a region near you (for example, `asia-south1` Mumbai) and select **Start in production mode**.
-4. Once the database is ready, click the **Rules** tab at the top.
-5. Replace everything in the editor with this code:
+### 5. Publish the Firestore security rules
+1. In the Firebase console, go to **Build** → **Firestore Database**.
+2. Click the **Rules** tab at the top.
+3. Paste the entire content of `firestore.rules`:
 
 ```javascript
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Helper function to check if user is the authenticated owner
-    function isOwner() {
+    // Check if user is one of the two authorized admins
+    function isAdmin() {
       return request.auth != null && 
-             request.auth.token.email == "patilaakash0081@gmail.com";
+             request.auth.uid in ["PASTE_ADMIN_1_UID_HERE", "PASTE_ADMIN_2_UID_HERE"];
     }
 
-    // Main portfolio document
-    match /portfolio/{docId} {
-      allow read: if true;
-      allow write: if isOwner();
-    }
-
-    // Certificates collection
-    match /certificates/{certId} {
-      allow read: if true;
-      allow write: if isOwner();
-    }
-
-    // Custom sections collection
-    match /customSections/{sectionId} {
-      allow read: if true;
-      allow write: if isOwner();
-    }
-
-    // All other collections and documents
+    // Everyone can view portfolio content, only the two admins can write
     match /{document=**} {
       allow read: if true;
-      allow write: if isOwner();
+      allow write: if isAdmin();
     }
   }
 }
 ```
-6. Click **Publish**.
+4. Click **Publish**.
 
 ---
 
-### 5. How to add a new certificate
-1. Open `admin.html` in your browser.
-2. Sign in with `patilaakash0081@gmail.com`.
-3. In the sidebar, click **Certifications**.
-4. Click **+ Add new certificate**.
-5. Type the certificate name, who gave it (e.g. Microsoft), and optional date.
-6. Click **Choose photo** to pick a JPG or PNG from your computer. The photo is automatically resized in your browser to under 500 KB.
-7. Paste an optional verify link (or Google Drive link).
-8. Click **Save certificate**.
-9. On your public site, clicking the card will now open the viewer panel below the cards!
+### 6. Tips for strong passwords
+- Use at least **12 characters**.
+- Combine lowercase letters, uppercase letters, numbers, and symbols.
+- Use a **different password** for each of the two accounts.
+- Do not reuse passwords that you use on other sites.
+- Never write down passwords in code, comments, or public repositories.
 
 ---
 
-### 6. How to add a custom section (like Hobbies or Volunteering)
-1. Open `admin.html` and sign in.
-2. In the sidebar, click **+ Add new section**.
-3. Type the section name (e.g. "Hobbies") and choose a layout:
-   - Text paragraph
-   - Cards
-   - Simple list
-   - Timeline
-   - Image gallery
-4. Choose whether to show it in the top navbar.
-5. Click **Create section**.
-6. Click **Add new item** to add content with title, description, and optional photo.
+### 7. How to test with a non-admin account
+1. In the Firebase console under **Authentication** → **Users**, you can temporarily create a third user (e.g. `testuser@example.com`).
+2. Do **not** add this third user's UID to `ADMIN_UIDS` or `firestore.rules`.
+3. Go to `admin.html` and log in with this third user.
+4. You will see:
+   - The site immediately blocks access and shows: **"Access denied. This account does not have admin permissions."**
+   - The user is signed out right away.
+   - If they try to write to Firestore directly, Google servers reject the request because their UID is not in the security rules.
+5. Delete the test user in the Firebase console when you are done.
 
 ---
 
-### 7. Deploy to GitHub Pages
-1. Commit all files to git:
+### 8. Deploy to GitHub Pages
+1. Make sure your changes are committed:
    ```bash
    git add .
-   git commit -m "Update portfolio with certificate viewer and custom sections"
+   git commit -m "Switch admin login to email and password with two admin UIDs"
    ```
-2. Push to your GitHub repository:
+2. Push to GitHub:
    ```bash
-   git remote add origin https://github.com/aakash-jpg01/portfolio.git
-   git branch -M main
-   git push -u origin main
+   git push origin main
    ```
 3. In GitHub, go to your repository **Settings** → **Pages**.
 4. Under **Branch**, select `main` and `/ (root)` folder.

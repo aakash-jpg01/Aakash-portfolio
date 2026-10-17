@@ -6,8 +6,8 @@
 import { 
   auth, 
   db, 
-  googleProvider, 
-  signInWithPopup, 
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   signOut, 
   onAuthStateChanged,
   doc, 
@@ -17,7 +17,7 @@ import {
   collection,
   getDocs,
   isConfigured,
-  OWNER_EMAIL 
+  ADMIN_UIDS 
 } from './firebase-config.js';
 
 import { showToast } from './main.js';
@@ -140,90 +140,310 @@ function compressImage(file, maxWidth, maxHeight, quality, maxSizeBytes) {
 /* --------------------------------------------------------------------------
    3. Authentication & Access Guard
    -------------------------------------------------------------------------- */
+let inactivityTimer = null;
+let warningTimer = null;
+const INACTIVITY_LIMIT_MS = 30 * 60 * 1000; // 30 minutes
+const WARNING_TIME_MS = 29 * 60 * 1000;     // 29 minutes (1 minute before)
+
 function initAuthentication() {
   const authGate = document.getElementById('auth-gate');
   const accessDeniedGate = document.getElementById('access-denied-gate');
   const adminWorkspace = document.getElementById('admin-workspace');
-  const btnLoginHeader = document.getElementById('btn-login-header');
-  const btnLoginGate = document.getElementById('btn-login-gate');
+  const formLogin = document.getElementById('form-login');
+  const loginEmail = document.getElementById('login-email');
+  const loginPassword = document.getElementById('login-password');
+  const btnTogglePassword = document.getElementById('btn-toggle-password');
+  const iconTogglePassword = document.getElementById('icon-toggle-password');
+  const btnForgotPassword = document.getElementById('btn-forgot-password');
+  const btnLoginSubmit = document.getElementById('btn-login-submit');
+  const loginErrorMsg = document.getElementById('login-error-message');
+  const loginInfoMsg = document.getElementById('login-info-message');
   const btnLogout = document.getElementById('btn-logout');
   const btnDeniedSignout = document.getElementById('btn-denied-signout');
+  const btnChangePassword = document.getElementById('btn-change-password');
   const userProfileBadge = document.getElementById('user-profile-badge');
   const userDisplayEmail = document.getElementById('user-display-email');
   const deniedUserText = document.getElementById('denied-user-text');
 
-  async function handleLogin() {
-    if (!isConfigured) {
-      alert(`Firebase is in local setup mode.\nOpening admin panel for preview: ${OWNER_EMAIL}`);
-      renderWorkspaceAsOwner(OWNER_EMAIL);
-      return;
-    }
-
-    try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (error) {
-      console.error("Login failed:", error);
-      showToast(`Login failed: ${error.message}`, 'error');
-    }
+  // Toggle password visibility (eye icon)
+  if (btnTogglePassword && loginPassword) {
+    btnTogglePassword.addEventListener('click', () => {
+      const isPassword = loginPassword.type === 'password';
+      loginPassword.type = isPassword ? 'text' : 'password';
+      const label = isPassword ? 'Hide password' : 'Show password';
+      btnTogglePassword.setAttribute('aria-label', label);
+      btnTogglePassword.setAttribute('title', label);
+      if (iconTogglePassword) {
+        iconTogglePassword.setAttribute('data-lucide', isPassword ? 'eye-off' : 'eye');
+        if (window.lucide) window.lucide.createIcons();
+      }
+    });
   }
 
-  async function handleLogout() {
-    if (isConfigured && auth) {
-      await signOut(auth);
-    }
-    showToast('Signed out successfully');
-    location.reload();
-  }
+  // Forgot password handler
+  if (btnForgotPassword) {
+    btnForgotPassword.addEventListener('click', async () => {
+      const email = loginEmail.value.trim();
+      loginErrorMsg.style.display = 'none';
+      loginInfoMsg.style.display = 'none';
 
-  if (btnLoginHeader) btnLoginHeader.addEventListener('click', handleLogin);
-  if (btnLoginGate) btnLoginGate.addEventListener('click', handleLogin);
-  if (btnLogout) btnLogout.addEventListener('click', handleLogout);
-  if (btnDeniedSignout) btnDeniedSignout.addEventListener('click', handleLogout);
+      if (!email) {
+        loginErrorMsg.textContent = 'Please type your email above first.';
+        loginErrorMsg.style.display = 'block';
+        loginEmail.focus();
+        return;
+      }
 
-  if (isConfigured && auth) {
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        authGate.style.display = 'block';
-        accessDeniedGate.style.display = 'none';
-        adminWorkspace.style.display = 'none';
-        btnLoginHeader.style.display = 'inline-flex';
-        userProfileBadge.style.display = 'none';
-      } else {
-        const userEmail = (user.email || '').toLowerCase().trim();
-        const targetOwner = OWNER_EMAIL.toLowerCase().trim();
+      if (!isConfigured || !auth) {
+        loginInfoMsg.textContent = 'We sent a reset link to your email.';
+        loginInfoMsg.style.display = 'block';
+        showToast('We sent a reset link to your email.');
+        return;
+      }
 
-        if (userEmail === targetOwner) {
-          renderWorkspaceAsOwner(user.email);
+      try {
+        await sendPasswordResetEmail(auth, email);
+        loginInfoMsg.textContent = 'We sent a reset link to your email.';
+        loginInfoMsg.style.display = 'block';
+        showToast('We sent a reset link to your email.');
+      } catch (error) {
+        console.error("Forgot password error:", error);
+        if (error.code === 'auth/network-request-failed') {
+          loginErrorMsg.textContent = 'No internet. Please check your connection.';
+          loginErrorMsg.style.display = 'block';
         } else {
-          authGate.style.display = 'none';
-          adminWorkspace.style.display = 'none';
-          accessDeniedGate.style.display = 'block';
-          btnLoginHeader.style.display = 'none';
-          userProfileBadge.style.display = 'inline-flex';
-          userDisplayEmail.textContent = user.email;
-          deniedUserText.textContent = `You signed in as ${user.email}. Only ${OWNER_EMAIL} can edit this site.`;
-          showToast('Access denied: Unauthorized account', 'error');
+          // Do not reveal whether email exists; show success
+          loginInfoMsg.textContent = 'We sent a reset link to your email.';
+          loginInfoMsg.style.display = 'block';
+          showToast('We sent a reset link to your email.');
         }
       }
     });
-  } else {
-    const gateErrMsg = document.getElementById('gate-error-message');
-    if (gateErrMsg) {
-      gateErrMsg.style.display = 'block';
-      gateErrMsg.innerHTML = `<small>Firebase config is in local demo mode. Click above to view the admin panel or configure <code>js/firebase-config.js</code>.</small>`;
-    }
   }
 
-  function renderWorkspaceAsOwner(email) {
+  // Login form submission
+  if (formLogin) {
+    formLogin.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginErrorMsg.style.display = 'none';
+      loginInfoMsg.style.display = 'none';
+
+      const email = loginEmail.value.trim();
+      const password = loginPassword.value;
+
+      if (!email || !password) {
+        loginErrorMsg.textContent = 'Email or password is not correct.';
+        loginErrorMsg.style.display = 'block';
+        return;
+      }
+
+      btnLoginSubmit.disabled = true;
+      btnLoginSubmit.textContent = 'Logging in...';
+
+      if (!isConfigured) {
+        // Local preview fallback when Firebase is not configured yet
+        setTimeout(() => {
+          btnLoginSubmit.disabled = false;
+          btnLoginSubmit.textContent = 'Log in';
+          renderWorkspaceAsAdmin(email);
+        }, 400);
+        return;
+      }
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (error) {
+        btnLoginSubmit.disabled = false;
+        btnLoginSubmit.textContent = 'Log in';
+        console.error("Login error:", error.code);
+
+        let friendlyMsg = 'Could not log in. Please try again.';
+        if (
+          error.code === 'auth/invalid-credential' ||
+          error.code === 'auth/user-not-found' ||
+          error.code === 'auth/wrong-password' ||
+          error.code === 'auth/invalid-email'
+        ) {
+          friendlyMsg = 'Email or password is not correct.';
+        } else if (error.code === 'auth/too-many-requests') {
+          friendlyMsg = 'Too many tries. Please wait a few minutes and try again.';
+        } else if (error.code === 'auth/network-request-failed') {
+          friendlyMsg = 'No internet. Please check your connection.';
+        }
+
+        loginErrorMsg.textContent = friendlyMsg;
+        loginErrorMsg.style.display = 'block';
+      }
+    });
+  }
+
+  // Change password for logged-in admin
+  if (btnChangePassword) {
+    btnChangePassword.addEventListener('click', async () => {
+      const user = auth && auth.currentUser;
+      const email = user ? user.email : loginEmail.value.trim();
+
+      if (!email) {
+        showToast('No logged in email found.', 'error');
+        return;
+      }
+
+      if (!isConfigured || !auth) {
+        showToast(`We sent a password reset link to ${email}`);
+        return;
+      }
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showToast(`We sent a password reset link to ${email}`);
+      } catch (error) {
+        console.error("Change password error:", error);
+        if (error.code === 'auth/network-request-failed') {
+          showToast('No internet. Please check your connection.', 'error');
+        } else {
+          showToast('Could not send reset email. Please try again.', 'error');
+        }
+      }
+    });
+  }
+
+  async function handleLogout() {
+    stopInactivityTimer();
+    if (isConfigured && auth) {
+      await signOut(auth);
+    }
+    showToast('Logged out successfully');
+    location.reload();
+  }
+
+  if (btnLogout) btnLogout.addEventListener('click', handleLogout);
+  if (btnDeniedSignout) btnDeniedSignout.addEventListener('click', handleLogout);
+
+  // Monitor auth state
+  if (isConfigured && auth) {
+    onAuthStateChanged(auth, async (user) => {
+      if (btnLoginSubmit) {
+        btnLoginSubmit.disabled = false;
+        btnLoginSubmit.textContent = 'Log in';
+      }
+
+      if (!user) {
+        stopInactivityTimer();
+        authGate.style.display = 'block';
+        accessDeniedGate.style.display = 'none';
+        adminWorkspace.style.display = 'none';
+        userProfileBadge.style.display = 'none';
+      } else {
+        // Verify user UID is in ADMIN_UIDS list
+        const isAuthorized = Array.isArray(ADMIN_UIDS) && ADMIN_UIDS.includes(user.uid);
+
+        if (isAuthorized) {
+          renderWorkspaceAsAdmin(user.email);
+        } else {
+          // Unauthorized user: show access denied and sign out immediately
+          stopInactivityTimer();
+          authGate.style.display = 'none';
+          adminWorkspace.style.display = 'none';
+          accessDeniedGate.style.display = 'block';
+          userProfileBadge.style.display = 'none';
+          if (deniedUserText) {
+            deniedUserText.textContent = `Logged in as ${user.email}. This account does not have admin permissions.`;
+          }
+          showToast('Access denied', 'error');
+          try {
+            await signOut(auth);
+          } catch (e) {
+            console.warn("Sign out error:", e);
+          }
+        }
+      }
+    });
+  }
+
+  function renderWorkspaceAsAdmin(email) {
     authGate.style.display = 'none';
     accessDeniedGate.style.display = 'none';
     adminWorkspace.style.display = 'grid';
-    btnLoginHeader.style.display = 'none';
     userProfileBadge.style.display = 'inline-flex';
-    userDisplayEmail.textContent = email;
+    userDisplayEmail.textContent = `Logged in as ${email}`;
     loadAllAdminData();
-    showToast(`Signed in as ${email}`);
+    startInactivityTimer();
+    showToast(`Welcome! Logged in as ${email}`);
   }
+}
+
+/* --------------------------------------------------------------------------
+   Inactivity Timer (Auto log out after 30 minutes, warning at 29 minutes)
+   -------------------------------------------------------------------------- */
+let activityLastTime = Date.now();
+
+function handleUserActivity() {
+  const now = Date.now();
+  // Throttle updates to at most once every 3 seconds
+  if (now - activityLastTime < 3000) return;
+  activityLastTime = now;
+
+  const modal = document.getElementById('inactivity-warning-modal');
+  if (modal && modal.classList.contains('open')) {
+    modal.classList.remove('open');
+  }
+
+  clearTimeout(warningTimer);
+  clearTimeout(inactivityTimer);
+
+  warningTimer = setTimeout(() => {
+    const m = document.getElementById('inactivity-warning-modal');
+    if (m) {
+      m.classList.add('open');
+      if (window.lucide) window.lucide.createIcons();
+    }
+  }, WARNING_TIME_MS);
+
+  inactivityTimer = setTimeout(async () => {
+    const m = document.getElementById('inactivity-warning-modal');
+    if (m) m.classList.remove('open');
+    if (isConfigured && auth) {
+      try {
+        await signOut(auth);
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+    alert('Logged out due to inactivity.');
+    location.reload();
+  }, INACTIVITY_LIMIT_MS);
+}
+
+function startInactivityTimer() {
+  const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
+  events.forEach(evt => window.addEventListener(evt, handleUserActivity, { passive: true }));
+  handleUserActivity();
+
+  const btnStay = document.getElementById('btn-inactivity-stay');
+  if (btnStay) {
+    btnStay.onclick = () => {
+      handleUserActivity();
+      showToast('Session extended');
+    };
+  }
+
+  const btnLogoutNow = document.getElementById('btn-inactivity-logout');
+  if (btnLogoutNow) {
+    btnLogoutNow.onclick = async () => {
+      stopInactivityTimer();
+      if (isConfigured && auth) {
+        await signOut(auth);
+      }
+      location.reload();
+    };
+  }
+}
+
+function stopInactivityTimer() {
+  clearTimeout(warningTimer);
+  clearTimeout(inactivityTimer);
+  const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
+  events.forEach(evt => window.removeEventListener(evt, handleUserActivity));
 }
 
 /* --------------------------------------------------------------------------

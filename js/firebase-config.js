@@ -7,14 +7,16 @@
  * 
  * NOTE: It is completely safe and normal for these web keys to be public in client-side code.
  * Real security and authorization are strictly enforced by Cloud Firestore Security Rules (firestore.rules)
- * and Firebase Authentication rules.
+ * and Firebase Authentication.
  */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { 
   getAuth, 
-  GoogleAuthProvider, 
-  signInWithPopup, 
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  setPersistence,
+  browserSessionPersistence,
   signOut, 
   onAuthStateChanged 
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -40,8 +42,15 @@ export const firebaseConfig = {
   appId: "1:1234567890:web:abcdef123456"
 };
 
-// Owner authorized email for portfolio administration
-export const OWNER_EMAIL = "patilaakash0081@gmail.com";
+/**
+ * The two admin UIDs allowed to access the admin panel.
+ * Get these UIDs from Firebase Console -> Authentication -> Users tab.
+ * Copy each user UID and paste them here:
+ */
+export const ADMIN_UIDS = [
+  "PASTE_ADMIN_1_UID_HERE",
+  "PASTE_ADMIN_2_UID_HERE"
+];
 
 // Check if credentials are still placeholder values
 export const isConfigured = Boolean(
@@ -53,15 +62,16 @@ export const isConfigured = Boolean(
 let app = null;
 let auth = null;
 let db = null;
-let googleProvider = null;
 
 if (isConfigured) {
   try {
     app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getFirestore(app);
-    googleProvider = new GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: 'select_account' });
+    // Session persistence: user is automatically logged out when the browser tab closes
+    setPersistence(auth, browserSessionPersistence).catch((err) => {
+      console.warn("Could not set session persistence:", err);
+    });
   } catch (error) {
     console.warn("Firebase initialization warning:", error);
   }
@@ -73,8 +83,10 @@ export {
   app, 
   auth, 
   db, 
-  googleProvider, 
-  signInWithPopup, 
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  setPersistence,
+  browserSessionPersistence,
   signOut, 
   onAuthStateChanged,
   doc, 

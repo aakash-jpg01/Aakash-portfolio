@@ -2,34 +2,16 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Check if user is the authenticated owner
-    function isOwner() {
+    // Check if user is one of the two authorized admins
+    function isAdmin() {
       return request.auth != null && 
-             request.auth.token.email == "patilaakash0081@gmail.com";
+             request.auth.uid in ["PASTE_ADMIN_1_UID_HERE", "PASTE_ADMIN_2_UID_HERE"];
     }
 
-    // Main portfolio content document
-    match /portfolio/{docId} {
-      allow read: if true;
-      allow write: if isOwner();
-    }
-
-    // Certificates collection (each certificate is its own document)
-    match /certificates/{certId} {
-      allow read: if true;
-      allow write: if isOwner();
-    }
-
-    // Custom sections collection
-    match /customSections/{sectionId} {
-      allow read: if true;
-      allow write: if isOwner();
-    }
-
-    // Catch-all fallback for any other portfolio data
+    // Everyone can view portfolio content, only the two admins can write
     match /{document=**} {
       allow read: if true;
-      allow write: if isOwner();
+      allow write: if isAdmin();
     }
   }
 }
