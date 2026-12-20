@@ -19,11 +19,6 @@ const DEFAULT_PORTFOLIO_DATA = {
     name: "Aakash Patil",
     fullName: "Patil Aakash Bhaskar",
     headline: "Computer science student",
-    typingRoles: [
-      "Computer science student",
-      "Gen AI and cloud enthusiast",
-      "Python and Flask developer"
-    ],
     roleBio: "Computer science engineering student (B.E., 2023-2027), looking for an entry-level or internship role.",
     location: "Surat, Gujarat, India",
     email: "patilaakash0081@gmail.com",

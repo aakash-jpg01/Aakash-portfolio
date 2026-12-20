@@ -7,8 +7,9 @@
    -------------------------------------------------------------------------- */
 :root {
   /* Font Families */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-heading: 'Poppins', var(--font-sans);
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: 'Space Grotesk', var(--font-sans);
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   
   /* Shared Accent Palette (Electric Cyan / Royal Blue) */
   --primary: #0284c7;
@@ -199,9 +200,9 @@ section {
 }
 
 .section-title {
-  font-size: 2.25rem;
+  font-size: 2.35rem;
   margin-bottom: 0.75rem;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .section-subtitle {
@@ -245,7 +246,7 @@ section {
   background: var(--accent-gradient);
   color: #ffffff;
   font-size: 0.875rem;
-  font-weight: 800;
+  font-weight: 700;
   width: 34px;
   height: 34px;
   border-radius: var(--radius-md);
@@ -481,9 +482,10 @@ section {
 }
 
 .hero-name {
-  font-size: 3.25rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 3.4rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
   color: var(--text-primary);
 }
 
@@ -595,7 +597,8 @@ section {
   display: none;
   font-family: var(--font-heading);
   font-size: 4.5rem;
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: -0.04em;
   color: var(--primary);
   background: var(--primary-light);
   width: 100%;
@@ -804,7 +807,7 @@ section {
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 1.75rem;
 }
 
@@ -894,10 +897,11 @@ section {
 }
 
 .project-tag {
+  font-family: var(--font-mono);
   background: var(--bg-alt);
   color: var(--text-secondary);
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.76rem;
+  font-weight: 500;
   padding: 0.25rem 0.6rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);

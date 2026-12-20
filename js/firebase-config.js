@@ -32,24 +32,22 @@ import {
   enableIndexedDbPersistence 
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-// TODO: Replace with your actual Firebase project config:
+// Firebase project config for aakash-portfolio-88c4e (Spark free plan)
 export const firebaseConfig = {
-  apiKey: "AIzaSyYOUR_API_KEY_HERE",
-  authDomain: "your-portfolio-id.firebaseapp.com",
-  projectId: "your-portfolio-id",
-  storageBucket: "your-portfolio-id.appspot.com",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abcdef123456"
+  apiKey: "AIzaSyBT6IPqjTeoWmVYoWWsYZDF5EwIe75IQR8",
+  authDomain: "aakash-portfolio-88c4e.firebaseapp.com",
+  projectId: "aakash-portfolio-88c4e",
+  storageBucket: "aakash-portfolio-88c4e.firebasestorage.app",
+  messagingSenderId: "217784595109",
+  appId: "1:217784595109:web:9ca680abdb6c8ddac1534c"
 };
 
 /**
- * The two admin UIDs allowed to access the admin panel.
- * Get these UIDs from Firebase Console -> Authentication -> Users tab.
- * Copy each user UID and paste them here:
+ * Authorized admin UID(s) allowed to edit content.
+ * Copy your User UID from Firebase Console -> Authentication -> Users tab.
  */
 export const ADMIN_UIDS = [
-  "PASTE_ADMIN_1_UID_HERE",
-  "PASTE_ADMIN_2_UID_HERE"
+  "9NgLGJbw5UegIT0SUt0X0PK2lQj2"
 ];
 
 // Check if credentials are still placeholder values

@@ -120,11 +120,22 @@ function compressImage(file, maxWidth, maxHeight, quality, maxSizeBytes) {
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
 
-        const dataUrl = canvas.toDataURL('image/jpeg', quality);
-        const approxBytes = Math.round((dataUrl.length - 22) * 3 / 4);
+        let currentQuality = quality;
+        let dataUrl = canvas.toDataURL('image/jpeg', currentQuality);
+        let approxBytes = Math.round((dataUrl.length - 22) * 3 / 4);
+
+        // Step down quality if needed so the compressed image fits inside Firestore's 1 MB document limit
+        while (approxBytes > maxSizeBytes && currentQuality > 0.25) {
+          currentQuality = Math.round((currentQuality - 0.12) * 100) / 100;
+          dataUrl = canvas.toDataURL('image/jpeg', currentQuality);
+          approxBytes = Math.round((dataUrl.length - 22) * 3 / 4);
+        }
 
         if (approxBytes > maxSizeBytes) {
-          return reject(new Error(`Image is too big (${Math.round(approxBytes / 1024)} KB). Please choose a smaller photo under ${Math.round(maxSizeBytes / 1024)} KB.`));
+          const limitText = maxSizeBytes >= 1024 * 1024
+            ? `${(maxSizeBytes / (1024 * 1024)).toFixed(0)} MB`
+            : `${Math.round(maxSizeBytes / 1024)} KB`;
+          return reject(new Error(`Image is too big (${Math.round(approxBytes / 1024)} KB). Please choose a smaller photo under ${limitText}.`));
         }
 
         resolve(dataUrl);
@@ -144,17 +155,6 @@ let inactivityTimer = null;
 let warningTimer = null;
 const INACTIVITY_LIMIT_MS = 30 * 60 * 1000; // 30 minutes
 const WARNING_TIME_MS = 29 * 60 * 1000;     // 29 minutes (1 minute before)
-
-// Default Admin Credentials (SHA-256 hashed - plaintext is NEVER saved in code)
-const DEFAULT_ADMIN_EMAIL = 'patilaakash0081@gmail.com';
-const DEFAULT_ADMIN_HASH = 'a17599021babd3d098a9252a57ea60d9ce94b8c75e5bce5a9d16418aa1d229e8';
-
-async function sha256Hash(message) {
-  const msgUint8 = new TextEncoder().encode(message);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
 
 function initAuthentication() {
   const authGate = document.getElementById('auth-gate');
@@ -207,29 +207,26 @@ function initAuthentication() {
         return;
       }
 
-      if (isConfigured && auth) {
-        try {
-          await sendPasswordResetEmail(auth, email);
+      if (!isConfigured || !auth) {
+        loginErrorMsg.textContent = 'Firebase is not configured. Please check js/firebase-config.js.';
+        loginErrorMsg.style.display = 'block';
+        return;
+      }
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        loginInfoMsg.textContent = 'We sent a reset link to your email.';
+        loginInfoMsg.style.display = 'block';
+        showToast('We sent a reset link to your email.');
+      } catch (error) {
+        if (error.code === 'auth/network-request-failed') {
+          loginErrorMsg.textContent = 'No internet. Please check your connection.';
+          loginErrorMsg.style.display = 'block';
+        } else {
           loginInfoMsg.textContent = 'We sent a reset link to your email.';
           loginInfoMsg.style.display = 'block';
           showToast('We sent a reset link to your email.');
-        } catch (error) {
-          if (error.code === 'auth/network-request-failed') {
-            loginErrorMsg.textContent = 'No internet. Please check your connection.';
-            loginErrorMsg.style.display = 'block';
-          } else {
-            loginInfoMsg.textContent = 'We sent a reset link to your email.';
-            loginInfoMsg.style.display = 'block';
-            showToast('We sent a reset link to your email.');
-          }
         }
-      } else {
-        if (email === DEFAULT_ADMIN_EMAIL) {
-          loginInfoMsg.textContent = 'Hint: Your password starts with your student ID and ends with your name.';
-        } else {
-          loginInfoMsg.textContent = 'We sent a reset link to your email.';
-        }
-        loginInfoMsg.style.display = 'block';
       }
     });
   }
@@ -253,37 +250,15 @@ function initAuthentication() {
       btnLoginSubmit.disabled = true;
       btnLoginSubmit.textContent = 'Logging in...';
 
-      // If Firebase is NOT configured yet (Option 1 mode)
       if (!isConfigured || !auth) {
-        setTimeout(async () => {
-          btnLoginSubmit.disabled = false;
-          btnLoginSubmit.textContent = 'Log in';
-
-          const storedHashKey = 'admin_pwd_hash_' + email;
-          const expectedHash = localStorage.getItem(storedHashKey) || (email === DEFAULT_ADMIN_EMAIL ? DEFAULT_ADMIN_HASH : null);
-
-          if (!expectedHash) {
-            loginErrorMsg.textContent = 'Email or password is not correct.';
-            loginErrorMsg.style.display = 'block';
-            return;
-          }
-
-          const inputHash = await sha256Hash(password);
-          if (inputHash === expectedHash) {
-            sessionStorage.setItem('portfolio_admin_session', JSON.stringify({
-              email: email,
-              loginAt: Date.now()
-            }));
-            renderWorkspaceAsAdmin(email);
-          } else {
-            loginErrorMsg.textContent = 'Email or password is not correct.';
-            loginErrorMsg.style.display = 'block';
-          }
-        }, 300);
+        btnLoginSubmit.disabled = false;
+        btnLoginSubmit.textContent = 'Log in';
+        loginErrorMsg.textContent = 'Firebase is not configured. Please check js/firebase-config.js.';
+        loginErrorMsg.style.display = 'block';
         return;
       }
 
-      // If Firebase is configured
+      // Sign in with Firebase Authentication
       try {
         await signInWithEmailAndPassword(auth, email, password);
       } catch (error) {
@@ -311,60 +286,25 @@ function initAuthentication() {
     });
   }
 
-  // Change password modal & handler
-  const modalChangePwd = document.getElementById('modal-change-password');
-  const formChangePwd = document.getElementById('form-change-password');
-  const changePwdError = document.getElementById('change-pwd-error');
-  const inputOldPwd = document.getElementById('input-old-password');
-  const inputNewPwd = document.getElementById('input-new-password');
-  const inputConfirmPwd = document.getElementById('input-confirm-password');
-
+  // Change password sends a Firebase password reset link to the logged-in admin
   if (btnChangePassword) {
-    btnChangePassword.addEventListener('click', () => {
-      if (modalChangePwd) {
-        if (formChangePwd) formChangePwd.reset();
-        if (changePwdError) changePwdError.style.display = 'none';
-        modalChangePwd.classList.add('open');
-      }
-    });
-  }
-
-  if (formChangePwd) {
-    formChangePwd.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      changePwdError.style.display = 'none';
-
-      const oldPwd = inputOldPwd.value;
-      const newPwd = inputNewPwd.value;
-      const confirmPwd = inputConfirmPwd.value;
-
-      if (newPwd.length < 6) {
-        changePwdError.textContent = 'New password must have at least 6 characters.';
-        changePwdError.style.display = 'block';
+    btnChangePassword.addEventListener('click', async () => {
+      if (!isConfigured || !auth || !auth.currentUser) {
+        showToast('Please log in first.', 'error');
         return;
       }
 
-      if (newPwd !== confirmPwd) {
-        changePwdError.textContent = 'New passwords do not match.';
-        changePwdError.style.display = 'block';
-        return;
+      try {
+        await sendPasswordResetEmail(auth, auth.currentUser.email);
+        showToast(`We sent a password reset link to ${auth.currentUser.email}`);
+      } catch (error) {
+        console.error("Change password error:", error);
+        if (error.code === 'auth/network-request-failed') {
+          showToast('No internet. Please check your connection.', 'error');
+        } else {
+          showToast('Could not send reset email. Please try again.', 'error');
+        }
       }
-
-      const email = currentLoggedInEmail || DEFAULT_ADMIN_EMAIL;
-      const storedHashKey = 'admin_pwd_hash_' + email;
-      const currentExpectedHash = localStorage.getItem(storedHashKey) || (email === DEFAULT_ADMIN_EMAIL ? DEFAULT_ADMIN_HASH : null);
-
-      const oldHash = await sha256Hash(oldPwd);
-      if (oldHash !== currentExpectedHash) {
-        changePwdError.textContent = 'Current password is not correct.';
-        changePwdError.style.display = 'block';
-        return;
-      }
-
-      const newHash = await sha256Hash(newPwd);
-      localStorage.setItem(storedHashKey, newHash);
-      showToast('Password changed successfully!');
-      modalChangePwd.classList.remove('open');
     });
   }
 
@@ -385,21 +325,7 @@ function initAuthentication() {
   if (btnLogout) btnLogout.addEventListener('click', handleLogout);
   if (btnDeniedSignout) btnDeniedSignout.addEventListener('click', handleLogout);
 
-  // Check existing session on load (Option 1)
-  const savedSession = sessionStorage.getItem('portfolio_admin_session');
-  if (savedSession) {
-    try {
-      const parsed = JSON.parse(savedSession);
-      if (parsed && parsed.email) {
-        renderWorkspaceAsAdmin(parsed.email);
-        return;
-      }
-    } catch (e) {
-      sessionStorage.removeItem('portfolio_admin_session');
-    }
-  }
-
-  // Monitor Firebase auth state if configured
+  // Monitor Firebase auth state
   if (isConfigured && auth) {
     onAuthStateChanged(auth, async (user) => {
       if (btnLoginSubmit) {
@@ -609,7 +535,9 @@ async function saveCurrentDataToDatabase() {
   if (isConfigured && db) {
     try {
       const docRef = doc(db, 'portfolio', 'content');
-      await setDoc(docRef, currentData, { merge: true });
+      // Certificates and custom sections live in their own collections so images never hit the 1 MB document limit
+      const { certifications, customSections, ...mainContent } = currentData;
+      await setDoc(docRef, mainContent, { merge: true });
       showToast('Changes saved to Firestore!');
     } catch (err) {
       console.error("Save failed:", err);
@@ -711,7 +639,7 @@ function initAchievementsEditor() {
       if (!file) return;
 
       try {
-        const compressed = await compressImage(file, 800, 800, 0.8, 250 * 1024);
+        const compressed = await compressImage(file, 1000, 1000, 0.8, 220 * 1024);
         imageInput.value = compressed;
         imgPreview.src = compressed;
         imgPreview.style.display = 'block';
@@ -888,7 +816,6 @@ function populateProfileForm() {
   setVal('prof-name', p.name);
   setVal('prof-full-name', p.fullName);
   setVal('prof-role-bio', p.roleBio);
-  setVal('prof-typing-roles', (p.typingRoles || []).join(', '));
   setVal('prof-email', p.email);
   setVal('prof-phone', p.phone);
   setVal('prof-linkedin', p.linkedin);
@@ -915,14 +842,14 @@ function initProfileEditor() {
   const prevImg = document.getElementById('prof-img-preview');
   const remBtn = document.getElementById('btn-prof-remove-img');
 
-  // Compress profile image to max 400x400, < 150 KB
+  // Auto-compress profile image so it fits safely inside Firestore's 1 MB document limit
   if (fileInput) {
     fileInput.addEventListener('change', async () => {
       const file = fileInput.files[0];
       if (!file) return;
 
       try {
-        const compressed = await compressImage(file, 400, 400, 0.8, 150 * 1024);
+        const compressed = await compressImage(file, 800, 800, 0.82, 220 * 1024);
         avatarInput.value = compressed;
         prevImg.src = compressed;
         prevImg.style.display = 'block';
@@ -967,10 +894,6 @@ function initProfileEditor() {
       currentData.profile.name = document.getElementById('prof-name').value.trim();
       currentData.profile.fullName = document.getElementById('prof-full-name').value.trim();
       currentData.profile.roleBio = document.getElementById('prof-role-bio').value.trim();
-      currentData.profile.typingRoles = document.getElementById('prof-typing-roles').value
-        .split(',')
-        .map(s => s.trim())
-        .filter(Boolean);
       currentData.profile.email = document.getElementById('prof-email').value.trim();
       currentData.profile.phone = document.getElementById('prof-phone').value.trim();
       currentData.profile.linkedin = document.getElementById('prof-linkedin').value.trim();
@@ -1474,14 +1397,14 @@ function initCertificationsEditor() {
   const prevImg = document.getElementById('modal-cert-preview');
   const remBtn = document.getElementById('btn-cert-remove-img');
 
-  // Resize certificate image to max 1200px wide, < 500 KB
+  // Auto-compress certificate image (saved in its own Firestore doc, so up to ~650 KB raw / ~870 KB base64)
   if (fileInput) {
     fileInput.addEventListener('change', async () => {
       const file = fileInput.files[0];
       if (!file) return;
 
       try {
-        const compressed = await compressImage(file, 1200, 1200, 0.8, 500 * 1024);
+        const compressed = await compressImage(file, 1400, 1400, 0.82, 650 * 1024);
         urlInput.value = compressed;
         prevImg.src = compressed;
         prevImg.style.display = 'block';
@@ -1843,7 +1766,7 @@ function initCustomSections() {
       if (!file) return;
 
       try {
-        const compressed = await compressImage(file, 800, 800, 0.8, 250 * 1024);
+        const compressed = await compressImage(file, 1000, 1000, 0.8, 220 * 1024);
         itemImgInput.value = compressed;
         itemPrev.src = compressed;
         itemPrev.style.display = 'block';

@@ -14,10 +14,10 @@ import {
 
 // Application state
 let currentPortfolioData = window.DEFAULT_PORTFOLIO_DATA || {};
-let activeProjectFilter = 'all';
 let activeAchievementFilter = 'all';
 let achievementsVisibleCount = 6;
 let selectedCertificateId = null;
+let scrollRevealObserver = null;
 
 /* --------------------------------------------------------------------------
    1. Theme System (Light, Dark, System)
@@ -313,64 +313,19 @@ function renderSkills(skills) {
 }
 
 /* --------------------------------------------------------------------------
-   Projects Section & Multi-category Filter Fix
+   Projects Section (Show all projects directly, no category filter tabs)
    -------------------------------------------------------------------------- */
-function buildProjectsFilterBar(projects) {
-  const filterBar = document.getElementById('projects-filter-bar');
-  if (!filterBar || !projects) return;
-
-  // Collect all unique categories used by at least one project
-  const categorySet = new Set();
-  projects.forEach(p => {
-    const cats = Array.isArray(p.categories) ? p.categories : (p.category ? [p.category] : []);
-    cats.forEach(c => {
-      if (c && c.trim()) categorySet.add(c.trim());
-    });
-  });
-
-  const availableCategories = Array.from(categorySet);
-
-  // Always show "All", followed only by categories in use
-  let buttonsHtml = `<button class="filter-btn ${activeProjectFilter === 'all' ? 'active' : ''}" data-filter="all">All</button>`;
-  availableCategories.forEach(cat => {
-    const isActive = activeProjectFilter.toLowerCase() === cat.toLowerCase();
-    buttonsHtml += `<button class="filter-btn ${isActive ? 'active' : ''}" data-filter="${escapeHTML(cat)}">${escapeHTML(cat)}</button>`;
-  });
-
-  filterBar.innerHTML = buttonsHtml;
-
-  // Add click listeners to filter buttons
-  filterBar.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterBar.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeProjectFilter = btn.dataset.filter;
-      renderProjects(currentPortfolioData.projects, activeProjectFilter);
-      if (window.lucide) window.lucide.createIcons();
-    });
-  });
-}
-
-function renderProjects(projects, filter = 'all') {
+function renderProjects(projects) {
   const container = document.getElementById('projects-grid');
-  if (!container || !projects) return;
+  if (!container) return;
 
-  const cleanFilter = (filter || 'all').trim().toLowerCase();
-
-  const filtered = cleanFilter === 'all'
-    ? projects
-    : projects.filter(p => {
-        const cats = Array.isArray(p.categories) ? p.categories : (p.category ? [p.category] : []);
-        return cats.some(c => c && c.trim().toLowerCase() === cleanFilter);
-      });
-
-  if (filtered.length === 0) {
-    container.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">No projects in this group yet.</div>`;
+  if (!Array.isArray(projects) || projects.length === 0) {
+    container.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">No projects added yet.</div>`;
     return;
   }
 
   // Sort: featured items first
-  const sorted = [...filtered].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+  const sorted = [...projects].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
 
   container.innerHTML = sorted.map(proj => {
     const hasGithub = proj.githubUrl && proj.githubUrl !== '#' && proj.githubUrl.trim() !== '';
@@ -378,7 +333,7 @@ function renderProjects(projects, filter = 'all') {
     const cats = Array.isArray(proj.categories) ? proj.categories : (proj.category ? [proj.category] : []);
 
     return `
-      <div class="project-card ${proj.featured ? 'featured' : ''} reveal-on-scroll">
+      <div class="project-card ${proj.featured ? 'featured' : ''} reveal-on-scroll revealed">
         <div>
           <div class="project-header">
             <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
@@ -796,10 +751,7 @@ function renderAllData(data) {
   renderProfile(data.profile);
   renderAbout(data.about);
   renderSkills(data.skills);
-
-  buildProjectsFilterBar(data.projects);
-  renderProjects(data.projects, activeProjectFilter);
-
+  renderProjects(data.projects);
   renderExperience(data.experience);
   renderAchievements(data.achievements, activeAchievementFilter, achievementsVisibleCount);
   renderEducation(data.education);
@@ -828,6 +780,7 @@ function setupInteractions() {
       achievementsVisibleCount = 6;
       renderAchievements(currentPortfolioData.achievements, activeAchievementFilter, achievementsVisibleCount);
       if (window.lucide) window.lucide.createIcons();
+      setupScrollAnimations();
     });
   });
 
@@ -838,6 +791,7 @@ function setupInteractions() {
       achievementsVisibleCount += 6;
       renderAchievements(currentPortfolioData.achievements, activeAchievementFilter, achievementsVisibleCount);
       if (window.lucide) window.lucide.createIcons();
+      setupScrollAnimations();
     });
   }
 
@@ -921,22 +875,33 @@ function setupInteractions() {
    6. Scroll Animations via IntersectionObserver
    -------------------------------------------------------------------------- */
 function setupScrollAnimations() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll('.reveal-on-scroll').forEach(el => el.classList.add('revealed'));
+  const elements = document.querySelectorAll('.reveal-on-scroll:not(.revealed)');
+  if (!elements.length) return;
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+    elements.forEach(el => el.classList.add('revealed'));
     return;
   }
 
-  const observer = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('revealed');
-        obs.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.1 });
+  if (!scrollRevealObserver) {
+    scrollRevealObserver = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+          entry.target.classList.add('revealed');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.01 });
+  }
 
-  document.querySelectorAll('.reveal-on-scroll:not(.revealed)').forEach(el => {
-    observer.observe(el);
+  // Reveal elements already in or above the viewport immediately, observe the rest
+  elements.forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight) {
+      el.classList.add('revealed');
+    } else {
+      scrollRevealObserver.observe(el);
+    }
   });
 }
 
@@ -1050,10 +1015,6 @@ document.addEventListener('DOMContentLoaded', () => {
   setupCertificateViewerEvents();
   setupInteractions();
   loadPortfolioData();
-
-  if (currentPortfolioData.profile?.typingRoles) {
-    setupTypingEffect(currentPortfolioData.profile.typingRoles);
-  }
 
   if (window.lucide) {
     window.lucide.createIcons();
